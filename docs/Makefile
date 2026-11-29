@@ -1,7 +1,7 @@
 # -*- mode: makefile -*-
 # this has to be set before the include so we can find project_macros.tex
 # for project_design_spec.pdf.
-PROJECT_MACROS = project_macros.tex
+PROJECT_MACROS ?= $(wildcard ./project_macros_v*.tex)
 
 # Relative include so this works in paths containing spaces.
 include ../config.mk
@@ -19,7 +19,7 @@ SUBDIRS := diagrams \
            Snapshot_Objectives
 
 
-all:: project_design_spec.pdf
+all:: project_design_spec_v1.pdf
 	@for dir in $(SUBDIRS); do $(MAKE) -C $$dir all; done
 
 mermaid::

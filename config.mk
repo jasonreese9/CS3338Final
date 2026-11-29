@@ -3,9 +3,9 @@
 
 # 2. Dynamically gather all .tex files and define their matching .pdf targets
 # Except for project_macros.tex
-TEX_FILES := $(filter-out project_macros.tex,$(wildcard *.tex))
+TEX_FILES := $(filter-out project_macros_v%.tex,$(wildcard *.tex))
 PDF_FILES := $(patsubst %.tex,%.pdf,$(TEX_FILES))
-PROJECT_MACROS ?= ../project_macros.tex
+PROJECT_MACROS ?= $(wildcard ../project_macros_v*.tex)
 
 # Mermaid diagrams: every .mmd file is rendered to a .png, .svg and .pdf with mmdc.
 MMDC ?= mmdc
@@ -62,5 +62,7 @@ $(MMD_PDFS): %.pdf: %.mmd
 	pdflatex -halt-on-error -interaction=nonstopmode $< | grep -v /usr/local/texlive
 
 clean::
+ifneq ($(strip $(PDF_FILES)),)
 	-rm -f $(PDF_FILES)
+endif
 	-rm -f *.aux *.log *.out *.toc

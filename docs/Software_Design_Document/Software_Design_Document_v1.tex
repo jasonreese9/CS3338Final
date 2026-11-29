@@ -2,8 +2,8 @@
 \newcommand{\documentName}{Software Design Document}
 \newcommand{\shortDocumentName}{SDD}
 
-% include the macros from docs/project_macros.tex
-\input{../project_macros.tex}
+% include the macros from docs/project_macros_v1.tex
+\input{../project_macros_v1.tex}
 
 \begin{document}
 
@@ -80,9 +80,9 @@ This section shows how a user reaches the software, where their data goes, and w
 The source for the diagram is \texttt{architecture.mmd}.
 
 \begin{center}
-\IfFileExists{architecture.png}{%
-\includegraphics[width=\textwidth,height=0.45\textheight,keepaspectratio]{architecture.png}%
-}{\textit{(architecture.png has not been generated, run \texttt{make mermaid} to create it.)}}
+\IfFileExists{architecture_v1.png}{%
+\includegraphics[width=\textwidth,height=0.45\textheight,keepaspectratio]{architecture_v1.png}%
+}{\textit{(architecture_v1.png has not been generated, run \texttt{make mermaid} to create it.)}}
 \end{center}
 
 \subsection{Site Breakdown}
@@ -348,7 +348,7 @@ This section covers general endpoints that are known at the time of design, the 
     Column descriptions are listed with each table in the following sections.
     The source for this diagram is \texttt{database.mmd}.
     \begin{center}
-    \includegraphics[width=\paperwidth]{database.png}
+    \includegraphics[width=\paperwidth]{database_v1.png}
     \end{center}
     \end{landscape}
 
