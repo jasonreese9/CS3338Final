@@ -77,12 +77,12 @@ The only calls that do not require authentication are the Unauthenticated Endpoi
 \newpage %
 \section{System Architecture}
 This section shows how a user reaches the software, where their data goes, and what has access to it.
-The source for the diagram is \texttt{architecture.mmd}.
+The source for the diagram is \texttt{architecture\_v2.mmd}.
 
 \begin{center}
-\IfFileExists{architecture_v1.png}{%
-\includegraphics[width=\textwidth,height=0.45\textheight,keepaspectratio]{architecture_v1.png}%
-}{\textit{(architecture_v1.png has not been generated, run \texttt{make mermaid} to create it.)}}
+\IfFileExists{architecture_v2.png}{%
+\includegraphics[width=\textwidth,height=0.45\textheight,keepaspectratio]{architecture_v2.png}%
+}{\textit{(architecture_v2.png has not been generated, run \texttt{make mermaid} to create it.)}}
 \end{center}
 
 \subsection{Site Breakdown}
@@ -346,9 +346,9 @@ This section covers general endpoints that are known at the time of design, the 
     \subsection{Entity Relationship Diagram}
     The diagram below shows the tables, their keys, and how they relate to each other.
     Column descriptions are listed with each table in the following sections.
-    The source for this diagram is \texttt{database.mmd}.
+    The source for this diagram is \texttt{database\_v2.mmd}.
     \begin{center}
-    \includegraphics[width=\paperwidth]{database_v1.png}
+    \includegraphics[width=\paperwidth]{database_v2.png}
     \end{center}
     \end{landscape}
 
