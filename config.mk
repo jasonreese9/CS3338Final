@@ -11,7 +11,7 @@ PROJECT_MACROS ?= ../project_macros.tex
 MMDC ?= mmdc
 # Use the installed Chrome instead of puppeteer's downloaded headless shell.
 CHROME ?= /Applications/Google Chrome.app/Contents/MacOS/Google Chrome
-MMD_FILES := $(wildcard *.mmd)
+MMD_FILES ?= $(wildcard *.mmd)
 MMD_PDFS :=
 # Only render when both mermaid-cli and Chrome are installed; otherwise skip
 # and keep the existing images.
