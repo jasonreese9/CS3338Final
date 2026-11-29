@@ -113,13 +113,18 @@ Upon a successful login the backend will return a JWT to the user that can be us
 Security best practices will be followed including leveraging CORS, CSRF and anti-replay.
 
 \subsection{Login Page Design}
+The Login Page is the first page all users see when accessing the site.
+The page must be simple, and concise.
+Users need to be able to login, create an account and reset their password from this page.
+
     \subsubsection{Login Page}
         \begin{enumerate}[leftmargin=3\parindent]
             \item If the user is not logged in they will be redirected to a login page upon attempting to access any part of the site.
-            \item The login page will have two buttons:
+            \item The login page will have three options:
                 \begin{itemize}
-                    \item A button for logging into an existing account.
-                    \item A button for creating a new account.
+                    \item Login to an existing account.
+                    \item Create a new account.
+                    \item Forgot password.
                 \end{itemize}
         \end{enumerate}
     \subsubsection{Logging Into an Existing Account}
@@ -140,6 +145,8 @@ Security best practices will be followed including leveraging CORS, CSRF and ant
             \item The confirmation screen should not tell the user what email it was sent to.
             \item The link in the email will redirect the user to a reset password screen in which they will enter their new password and confirm their new password.
             \item A Forgot Password request should expire all existing JWTs.
+            \item The forgot password mechanism is rate limited in the database, and more than 3 tries will lock the account.
+            \item A forgot password on a locked account will send an email that they must contact an adminstrator.
         \end{enumerate}
     \subsubsection{Creating a New Account}
         \begin{enumerate}[leftmargin=3\parindent]
@@ -190,6 +197,11 @@ Security best practices will be followed including leveraging CORS, CSRF and ant
             \item A rejected user cannot login or appeal within the system. They may submit a new registration with the same details, and a rejected registration does not block the email address from being used again.
             \item Approvals and rejections are recorded in the Administrator log of recent actions.
         \end{enumerate}
+    \subsection{Administrator Accounts}
+    Adminstrator accounts are used to manage the entire site.
+    There must always be \textbf{1} adminstrator accounts.
+    The adminstrator accounts cannot reset the password using forgot password, another adminstrator must reset the password.
+
     \subsubsection{First Administrator}
         \begin{enumerate}[leftmargin=3\parindent]
             \item The first time the application starts without any users, the first user to create an account becomes the Admin user.
@@ -204,12 +216,23 @@ Security best practices will be followed including leveraging CORS, CSRF and ant
         \end{enumerate}
     \subsubsection{Administrator Created Accounts}
         \begin{enumerate}[leftmargin=3\parindent]
-            \item An Administrator can create a Student, Faculty, Student Organization, or Admin account directly, without the registration and approval process.
+            \item An Administrator can create a \emph{Student}, \emph{Faculty}, \emph{Student Organization}, or \emph{Administrator} account directly, without the registration and approval process.
             \item The Administrator enters the same details that are required for the account type, selects the roles, and does not enter a password.
             \item The account is created active (\textbf{UserActive} set to true) with the selected roles.
             \item The same email rules apply: the email must be unique, and must end in \emph{@calstatela.edu} for \emph{Student} or \emph{Faculty}.
             \item The system will email the user a link to set their password. This link follows the same rules as a Password Reset link, including the 4 hour expiry, and is recorded in the Password Reset table.
             \item The creation is recorded in the Administrator log of recent actions.
+        \end{enumerate}
+    \subsubsection{Administrator Permissions}
+        An Adminstrator account has the following permissions:
+        \begin{enumerate}[leftmargin=3\parindent]
+            \item Reset password for any account.
+            \item Create a new account.
+            \item Approve requests for \emph{Faculty}, \emph{Student Organization}, and \emph{Administrator} accounts
+            \item Delete any event.
+            \item Lock any account
+            \item Unlock any account.
+            \item An adminstrator may not lock their own account, or remove thier account.
         \end{enumerate}
     \subsection{Authentication}
         \begin{enumerate}[leftmargin=3\parindent]
@@ -287,8 +310,11 @@ This section covers general endpoints that are known at the time of design, the 
             \item \textbf{/admin/users/unlock}: This unlocks an account by clearing AccountLocked, LockReason, and FailedLoginCount, and records the action in the Security Event table. This endpoint requires the Admin role.
         \end{enumerate}
 
-    \subsection{First Time Setup Script}
+    \section{First Time Setup Script}
         A first time setup script is provided to create the initial Admin user in the database before the application is deployed.
+
+        New versions of the software will include a migration script that is similiar.
+
         \begin{enumerate}[leftmargin=3\parindent]
             \item The script is run once by the person deploying the application, before the site is made available to other users.
             \item The script prompts for a username, an email address, and a password, and the password is not echoed, written to a log, or stored in a file.
@@ -296,11 +322,21 @@ This section covers general endpoints that are known at the time of design, the 
             \item The script records the creation in the Security Event table with the \textbf{FirstAdminCreated} event type.
             \item The script must refuse to run, and make no changes, if an Admin user already exists.
             \item Once the script has run, the First Administrator rule is never used.
+            \item For migrations, the setup script will do any database migrations and updates that are required for the upgrade.
         \end{enumerate}
 
 \newpage %
 \section{Database Design}
-    All tables use UUIDs for the ID column.
+    The Database schema may change over time, when it does change a setup script must be run to migrate the old data to the new schema.
+
+    All tables use UUIDs for the ID column to ensure consistency.
+
+    The following are used in the table below:
+    \begin{enumerate}[leftmargin=3\parindent]
+        \item \textbf{PK} \emph{Primary Key} (unique): This is the index key for the table, always a UUID.
+        \item \textbf{UK} \emph{User Key} (unique): This is the username for login, it also must be unique.
+        \item \textbf{FK} \emph{Foriegn Key}: This is a reference to a \emph{Primary Key} in another table.
+    \end{enumerate}
 
     \begin{landscape}
     \thispagestyle{empty}
@@ -309,7 +345,6 @@ This section covers general endpoints that are known at the time of design, the 
     \rule{\linewidth}{0.4pt}
     \subsection{Entity Relationship Diagram}
     The diagram below shows the tables, their keys, and how they relate to each other.
-    PK is a primary key, UK is a unique key, and FK is a foreign key.
     Column descriptions are listed with each table in the following sections.
     The source for this diagram is \texttt{database.mmd}.
     \begin{center}
@@ -385,14 +420,31 @@ This section covers general endpoints that are known at the time of design, the 
             Resets for unknown accounts have no user, so they are recorded in the Security Event table instead.
 
         \subsubsection{Security Event Table}
+            The Security Event Table contains information about security events that occured.
+            This allows detecting accounts that are frequently being reset, or unknown account resets.
             \begin{enumerate}[leftmargin=3\parindent]
-                \item \textbf{EventUUID} \textit{Primary Key} Unique UUID for the event.
-                \item \textbf{EventType} Type of event, for example UnknownAccountReset, FrequentResetLock, FailedLoginLock, AccountUnlocked, or FirstAdminCreated.
-                \item \textbf{UserUUID} \textit{Key} UUID of the related user. Empty when the account is unknown.
+                \item \textbf{SecurityEventUUID} \textit{Primary Key} Unique UUID for the event.
+                \item \textbf{SecurityEventType} Type of event, for example UnknownAccountReset, FrequentResetLock, FailedLoginLock, AccountUnlocked, or FirstAdminCreated.
+                \item \textbf{UserUUID} \textit{Key} UUID of the related user. NULL when the account is unknown.
                 \item \textbf{Email} Email address that was submitted, if any.
                 \item \textbf{AdminNotified} Set to true once an administrator has been notified.
                 \item \textbf{CreatedDate} Date this entry was created.
             \end{enumerate}
+
+        \subsubsection{Events Table}
+            The Events Table contains entries for all events.
+            \begin{enumerate}[leftmargin=3\parindent]
+                \item \textbf{EventUUID} \textit{Primary Key} Unique UUID for the event.
+                \item \textbf{OwnerUUID} \textit{Foreign Key} UUID of the user that created the event.
+                \item \textbf{CreatedDate} Date the event was created.
+                \item \textbf{StartVisiblityDate} Date the event is visible.
+                \item \textbf{EndVisiblityDate} Date the event is no longer visible, defaults to EndDate.
+                \item \textbf{RVSPByDate} Last day to RVSP to the event, NULL if the event has no RVSP required.
+                \item \textbf{EventStartDate} Date the event starts.
+                \item \textbf{EventEndDate} Date the event is no longer visible, defaults to EndDate.
+                \item \textbf{LastUpdatedDate} Date this entry was last updated.
+            \end{enumerate}
+
 \newpage %
 \section{Glossary}
     \subsection{User Facing}
