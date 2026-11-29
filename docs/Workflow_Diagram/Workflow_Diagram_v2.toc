@@ -1,0 +1,14 @@
+\contentsline {section}{\numberline {1}Introduction}{4}{section.1}%
+\contentsline {section}{\numberline {2}Snapshot 1 Workflow}{5}{section.2}%
+\contentsline {section}{\numberline {3}How the Workflow Works}{6}{section.3}%
+\contentsline {subsection}{\numberline {3.1}Account Types}{6}{subsection.3.1}%
+\contentsline {subsection}{\numberline {3.2}Lockout and Password Recovery}{6}{subsection.3.2}%
+\contentsline {subsection}{\numberline {3.3}Saved Information and Access}{6}{subsection.3.3}%
+\contentsline {section}{\numberline {4}Current Starter Data Flow}{7}{section.4}%
+\contentsline {section}{\numberline {5}Revisions at Later Snapshots}{8}{section.5}%
+\contentsline {section}{\numberline {6}Glossary}{9}{section.6}%
+\contentsline {subsection}{\numberline {6.1}User Facing}{9}{subsection.6.1}%
+\contentsline {subsection}{\numberline {6.2}Technical}{9}{subsection.6.2}%
+\contentsline {subsection}{\numberline {6.3}Acronyms}{9}{subsection.6.3}%
+\contentsline {subsection}{\numberline {6.4}Documents}{10}{subsection.6.4}%
+\contentsline {section}{\numberline {7}References}{11}{section.7}%

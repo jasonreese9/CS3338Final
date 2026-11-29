@@ -1,0 +1,304 @@
+% macro for the title of this doc.
+\newcommand{\documentName}{Software Requirement Specification}
+\newcommand{\shortDocumentName}{SRS}
+
+% include the macros from docs/project_macros_v2.tex
+\input{../project_macros_v2.tex}
+
+\begin{document}
+
+\firstPageBlock
+
+\newpage %
+\section{Introduction}
+
+\subsection{Purpose}
+The Golden Eagle Flight Plan is an application that helps university students track their four-year academic and professional development journey in one centralized platform.
+Currently, students must juggle multiple disconnected sources for campus resources and advising: emails, social media, various websites, and one-off meetings with advisors.
+This application solves that problem by bringing everything together: a gamified scoreboard system that tracks student progress across Academic Preparation, Career
+Development, and Community \& Leadership; a personalized resources and events feed that surfaces content relevant to each student's major, year, and interests; and a faculty-
+facing dashboard that allows advisors to post targeted content and monitor individual student progress. The goal is to graduate well-rounded, career-ready, and community-
+engaged students by making growth visible and actionable for both students and faculty.
+
+\subsection{Intended Audience}
+The audience for this document is project stakeholders who will approve the project and track completion; and designers and engineers that will be implementing the project requirements.
+
+\subsection{Overview}
+This document contains the user facing Software Requirements for The Golden Eagle Flight Plan.
+These requirements will be used to design and implement the software.
+The Software Design Document will cover the technical requirements in depth as they relate to the design and implementation.
+
+These requirements are high level and non-exhaustive.
+
+\subsection{Document Conventions}
+All requirements are numbered in order to easily establish which requirement is being referred to.
+Other documents may reference this document as \emph{SRS v\currentVersion}.
+References to a specific section should be \emph{SRS v\currentVersion - Registration - 3.2.1}, this refers to version \textit{\currentVersion} of this document, \textit{Section 3 (Registration)} Item \textit{3.2.1}.
+
+
+\newpage %
+\section{External Interface Requirements}
+	This section covers the external interfaces that the software will have to operate with.
+	\subsection{Web Browsers}
+		\begin{enumerate}[leftmargin=3\parindent]
+			\item The software must work with recent versions of common web browsers (Safari, Chrome, Firefox)
+			\item The software must be mobile friendly, so it can work on a phone or tablet.
+			\item The software must not require high bandwidth to operate and should work on slow connections.
+		\end{enumerate}
+	\subsection{Mobile}
+		\begin{enumerate}[leftmargin=3\parindent]
+			\item The first iteration of the software should work on mobile web browsers.
+			\item  All UI choices must take Accessibility and future native mobile development into account.
+		\end{enumerate}
+
+
+\newpage %
+\section{User Interface Requirements}
+	\subsection{Accessibility}
+		Accessibility is a high priority for this site. The accessibility requirements are defined in the \emph{Legal and Ethical Considerations - Accessibility} section of this document, and apply to all user interface requirements.
+	\subsection{General}
+		\begin{enumerate}[leftmargin=3\parindent]
+			\item The software must prominently display the University Policies and code of conduct, as described in \emph{Legal and Ethical Considerations - Ethics}.
+			\item The software must display appropriate links to report content and to connect with the various university helplines.
+			\item Some events may be sensitive in nature, and this should be communicated.
+		\end{enumerate}
+
+
+\subsection{Registration}
+	\begin{enumerate}[leftmargin=3\parindent]
+	\item When registering, users can choose to sign up as a:
+		\begin{itemize}
+			\item Student
+			\item Faculty
+			\item Student Organization
+		\end{itemize}
+	\item If the user tries to sign up as a faculty or student organization an admin must review and approve it and assign them roles first.
+	\item Until it is approved the account is inactive and cannot login.
+	\item When an admin approves or rejects a registration, the user must be notified by email.
+	\item A rejection may include a reason. A rejected user may submit a new registration.
+	\item Registration collects:
+		\begin{itemize}
+			\item Student: first and last name, username, password, university email, major, and phone number.
+			\item Faculty: first and last name, username, password, university email, phone number, department, and job title.
+			\item Student Organization: organization name, username, password, email, and a description.
+		\end{itemize}
+	\end{enumerate}
+\subsection{Users}
+	\subsubsection{User Roles}
+		\begin{subenumerate}[leftmargin=3\parindent]
+			\item There will be 4 User Roles
+			\item Permissions will be granted based on roles.
+			\item Student
+				\begin{itemize}
+					\item The Student role is automatically applied when a user registers as a Student.
+				\end{itemize}
+			\item Faculty
+				\begin{itemize}
+					\item The Faculty role requires an Admin to approve the request.
+				\end{itemize}
+			\item Student Organization
+				\begin{itemize}
+					\item The Student Organization role requires an Admin to approve the request.
+				\end{itemize}
+			\item Admin
+				\begin{itemize}
+					\item The first time the application starts without any users, the first user to create an account becomes the Admin user.
+					\item The first user is created as an active Admin immediately, without the approval process, regardless of the account type they choose. Every user after the first follows the normal registration rules.
+					\item This must only be possible for the very first account. Once any user exists it must no longer be available, and two people registering at the same time must not both become Admin.
+					\item Admin users can give the Admin role to Faculty accounts.
+				\end{itemize}
+		\end{subenumerate}
+
+	\subsubsection{User Permissions}
+		\begin{subenumerate}[leftmargin=3\parindent]
+			\item Any registered user should be able to view an events page and RSVP
+			\item New users can register to be a student, student organization, or a faculty.
+			\item Student organizations and faculty must be approved by an admin.
+			\item Only admins and faculty will be able to view a student’s profile.
+		\end{subenumerate}
+		\subsubsection{Student Users}
+			\begin{subenumerate}[leftmargin=3\parindent]
+				\item Students who have RSVP’d for an event should get a notification when an event they were interested in has been adjusted.
+				\item Students will be able to view their own profiles but will not have access to the profiles of other students.
+				\item Students will view a homepage upon logging into their accounts.
+			\end{subenumerate}
+		\subsubsection{Faculty Users}
+			\begin{subenumerate}[leftmargin=3\parindent]
+				\item Faculty and student organizations should be able to create/schedule events, delete/cancel events, reschedule events, and see how many students are interested. 
+				\item Faculty should be able to look up a student by name to find their profile.
+			\end{subenumerate}
+		\subsubsection{Student Organization Users}
+			\begin{subenumerate}[leftmargin=3\parindent]
+				\item Faculty and student organizations should be able to create/schedule events, delete/cancel events, reschedule events, and see how many students are interested.
+				\item Student organizations are not allowed to view student profiles due to FERPA.
+			\end{subenumerate}
+		\subsubsection{Admin Users}
+			\begin{subenumerate}[leftmargin=3\parindent]
+				\item Admin users will be able to manage everything about the site.
+				\item Admin users will have all permissions.
+				\item Admin users can create an account of any type (Student, Faculty, Student Organization, or Admin) directly, without the registration approval process.
+				\item An account created by an Admin is active immediately with the roles the Admin selected, and the Admin never sets or sees the user's password. The user must be sent an email with a link to set their own password.
+				\item The same unique email and email domain rules apply to accounts created by an Admin, and the creation must be recorded in the log of recent actions.
+			\end{subenumerate}
+	\subsection{User Profiles}
+		\begin{enumerate}[leftmargin=3\parindent]
+			\item Every user will have a profile.
+			\item Each role will have a specific profile.
+			\item The profile will contain information about the user which is only visible to certain users based on their roles.
+			\item Students will only be able to view their own profiles, and Faculty or Student Organization profiles.
+		\end{enumerate}
+
+\newpage %
+\subsection{Home Page}
+		\subsubsection{Student Home Page}
+			\begin{enumerate}[leftmargin=3\parindent]
+				\item The students home page will show events filtered based on the identifiers associated with the student’s profile.
+				\item Students will have access to a scoreboard page that will display how much of the flight plan they have completed, suggested activities, and what they should be doing depending on the year they are in.
+				\item Students who have RSVP’d for an event should get a notification when an event they were interested in has been adjusted.
+			\end{enumerate}
+		\subsubsection{Faculty Home Page}
+			\begin{enumerate}[leftmargin=3\parindent]
+				\item The faculty home page will display the upcoming events, appointments, and meetings the user is associated with.
+				\item The faculty home page will show events associated with the department the faculty is in.
+				\item The faculty home page will include a way to access the events page to create events.
+			\end{enumerate}
+		\subsubsection{Student Organization Home Page}
+			\begin{enumerate}[leftmargin=3\parindent]
+				\item The student organization homepage will allow the student organization to easily edit their profile to display information regarding the organization.
+				\item The student organization homepage should include a list of events the organization has created and allow them to create new ones.
+			\end{enumerate}
+		\subsubsection{Admin Home Page}
+			\begin{enumerate}[leftmargin=3\parindent]
+				\item The admin homepage will include a log of recent actions related to creating, updating, or deleting accounts and events.
+				\item The admin homepage will display a notification if a user was able to access a part of the website that is not allowed by their roles.
+				\item The admin homepage will include a list of users attempting to register as a Faculty or Student Organization.
+				\item The admin homepage will include a list of accounts that are locked, including the reason each account was locked.
+				\item The admin homepage will display a notification when an account is locked due to frequent password resets, or when a password reset is requested for an unknown account.
+				\item Admin users must be able to unlock a locked account from the admin homepage.
+				\item Unlocking an account must be recorded in the log of recent actions.
+			\end{enumerate}
+
+\subsection{Flight Plan}
+	\begin{enumerate}[leftmargin=3\parindent]
+		\item The flight plan will be split into three sections: academic preparation, career development, and leadership \& community engagement. 
+		\item Academic preparation will help the students with figuring out which classes they need to take to graduate and how they can find help with those classes.
+		\item Career development will encourage the students to attend events related to their career and will help them find jobs.
+		\item Leadership \& Community Engagement will encourage the students to attend events and interact with their community and join clubs or student organizations related to their major.
+	\end{enumerate}
+
+\subsection{Events}
+	\begin{enumerate}[leftmargin=3\parindent]
+		\item When creating events, faculty and student organizations will be able to give the events identifiers.
+		\item Students will be able to filter by event identifiers explicitly.
+		\item When creating events, faculty and student organizations will be able to input information related to the event.
+	\end{enumerate}
+	\subsection{Event Information}
+		\begin{enumerate}[leftmargin=3\parindent]
+			\item Who is hosting the event
+			\item The time the event takes place
+			\item If necessary, when to register and when registration opens and closes
+			\item Where to go for more information
+			\item Whether the event requires registration
+			\item The identifiers or keywords associated with the event that can be used to filter for the event.
+			\item The location of the event (including online or in-person)
+			\item Any additional information regarding the event and who to contact with questions regarding the event.
+			\item The ability to upload pictures, flyers or links for the event.
+			\item Who posted the event.
+			\item If the event is in-person, online, or hybrid.
+		\end{enumerate}
+	\subsection{Replying to an event.}
+		\begin{enumerate}[leftmargin=3\parindent]
+			\item When a student is replying to an event, they must be able to request accommodations.
+			\item Common accommodations can be a check box, such as wheelchair, or interpreter required.
+			\item A checkbox to provide text box for other accommodations must be available.
+		\end{enumerate}
+\newpage %
+\section{Authentication and Security}
+This section covers minimal security requirements.
+	\subsection{Login}
+		\begin{enumerate}[leftmargin=3\parindent]
+			\item If a user is not logged in they must be redirected to a login page.
+			\item Failed logins must not expose that a user does not exist.
+			\item Login endpoints must include a delay to avoid password guessing attacks.
+			\item Five (\textbf{5}) failed logins must lock an account and require a forgot password reset.
+		\end{enumerate}
+	\subsection{Password Recovery}
+		\begin{enumerate}[leftmargin=3\parindent]
+			\item A user can request to reset their password using a password recovery link.
+			\item The password recovery page must not show the email, it may obfuscate the email \textbf{j***d@c***.edu} for \textbf{john.doe@calstate.edu}
+			\item Reset links must expire after being clicked or after 4 hours.
+			\item Resetting a password via Forgot Password must invalidate all other login sessions.
+			\item Password resets must be time limited, no more than 1 password reset every 10 minutes.
+			\item The password reset pages must not expose the time limits, every reset should be \textbf{successful} even if no email was sent.
+			\item A Password reset counter for emails must be stored, and frequent resets (\textbf{5} or more within \textbf{24 hours}) must lock out an account and notify an administrator. An account locked this way cannot be unlocked with Forgot Password, and must be unlocked by an administrator.
+			\item Password resets for unknown accounts must notify an administrator.
+		\end{enumerate}
+
+\newpage %
+\section{Software Interface Requirements}
+	\subsection{Technical Requirements}
+		\begin{enumerate}[leftmargin=3\parindent]
+			\item The design of our project is such that we will have a database that will store our events and our users and their permissions.
+			\item We will have a frontend, an API, a backend, and a database.
+			\item Every user will have a password, the password will be salted and use bcrypt.
+			\item A future release will support using SingleSignOn instead of storing passwords.
+			\item A first time setup script must be provided that creates the initial Admin user in the database before the software is deployed.
+			\item The script must create the Admin user with the Admin role as an active account, must store the password hashed using bcrypt, and must never write the password to a log or file.
+			\item The script must refuse to create an Admin user if an Admin user already exists.
+		\end{enumerate}
+
+\newpage %
+\section{Legal and Ethical Considerations}
+	\subsection{Legal Requirements}
+		\begin{enumerate}[leftmargin=3\parindent]
+			\item User data must be accessible by the minimum number of people possible.
+			\item At any time, any user can request a copy of all information stored about them.
+			\item At any time, any user can request their account to be closed, and all data deleted.
+			\item Events must not expose that a student is attending to other Students.
+			\item Events should allow Students the option to attend anonymously.
+			\item If a User closes their account, they should be able to download a copy of all information at that time.
+			\item If a User closes their account, they should be able to request all of the data about them be deleted, including information about past and upcoming event attendance.
+			\item If a Student Organization or Faculty closes their account and they are the only host for an event, the event should be cancelled.
+		\end{enumerate}
+	\subsection{Accessibility}
+		Given the diverse needs of students, and challenges they may encounter accessibility is a high priority for this site.
+		\begin{enumerate}[leftmargin=3\parindent]
+			\item Accessibility must be implemented for all features of the software.
+			\item Events need to allow for accommodations to be communicated
+			\item The UI must work with screen-readers, and common accessibility tools.
+		\end{enumerate}
+	\subsection{Ethics}
+		Given that this software provides a platform for users to communicate, community guidelines must be established and communicated.
+		The software must prominently display the University Policies and code of conduct.
+
+
+\newpage %
+\section{Glossary}
+	\subsection{User Facing}
+	This section defines non-technical terms that may be used in this document.
+	\begin{enumerate}[leftmargin=3\parindent]
+		\item Student Organization -- An organization that provides support to Students, and may be comprised of Faculty, Students, or non-student members.
+	\end{enumerate}
+
+	\subsection{Technical}
+	This section defines the technical terms that may be used in this document.
+	\begin{enumerate}[leftmargin=3\parindent]
+		\item AWS -- Amazon Web Services used for hosting the software.
+		\begin{enumerate}[leftmargin=3\parindent]
+			\item EC2 -- AWS Compute for running services.
+			\item RDS -- AWS Database service for managing databases.
+			\item S3 -- AWS File Storage
+		\end{enumerate}
+		\item Backend -- The portion of the software that hosts the website and database, this is the portion that the web pages reference.
+		\item Docker -- Technology for deploying sites and reproducible builds.
+		\item Frontend -- The web site and user facing view of the software, covers the aspect of the software running in the web browser.
+	\end{enumerate}
+
+	% include the documents glossary
+	\documentsGlossary
+
+% Add the references at the end
+\referencesSection{}
+
+
+\end{document}
