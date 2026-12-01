@@ -1,0 +1,487 @@
+% macro for the title of this doc.
+\newcommand{\documentName}{Software Design Document}
+\newcommand{\shortDocumentName}{SDD}
+
+% include the macros from docs/project_macros_v2.tex
+\input{../project_macros_v2.tex}
+
+\begin{document}
+
+\firstPageBlock
+
+\newpage %
+\section{Introduction}
+\subsection{Purpose}
+The Golden Eagle Flight Plan is an application that helps university students track their four-year academic and professional development journey in one centralized platform.
+Currently, students must juggle multiple disconnected sources for campus resources and advising: emails, social media, various websites, and one-off meetings with advisors.
+This application solves that problem by bringing everything together: a gamified scoreboard system that tracks student progress across Academic Preparation, Career
+Development, and Community \& Leadership; a personalized resources and events feed that surfaces content relevant to each student's major, year, and interests; and a faculty-
+facing dashboard that allows advisors to post targeted content and monitor individual student progress. The goal is to graduate well-rounded, career-ready, and community-
+engaged students by making growth visible and actionable for both students and faculty.
+
+% Start the Document Conventions Subsection.
+\documentConventionsBlock{The design is based on \emph{SRS v\currentVersion} and \emph{PDS v\currentVersion}}
+
+\subsection{Intended Audience and Reading Suggestions}
+Readers of this document should be familiar with the overall project design \emph{Project Design Specification v\currentVersion} and the project requirements\emph{SRS v\currentVersion}.
+
+\subsection{System Overview}
+The System is comprised of a Front End which is the website that the users interact with, a Back End which the Front End accesses in order to update and retrieve details and a Database that stores all of the relevant information.
+
+\subsubsection{Front End}
+The front end is written in JavaScript, CSS, and HTML and displayed in the users browser.
+It makes API calls to the back end in order to authenticate, and display details to the user for any page they wish to visit.
+
+\subsubsection{Back End}
+The back end is written in JavaScript running on Node.js, and interacts with the Postgres Database for storage. It contains all of the business logic for the application.
+
+All api calls to the backend must be authenticated.
+
+The only calls that do not require authentication are the Unauthenticated Endpoints listed in the Back End Design section.
+
+\newpage %
+\section{Design Considerations}
+    \subsection{Assumptions and Dependencies}
+        \begin{itemize}[leftmargin=3\parindent]
+            \item Users have basic knowledge to navigate websites.
+            \item Users have a working internet connection.
+            \item The software will change as features are added.
+        \end{itemize}
+
+    \subsection{General Constraints}
+    Security and Privacy constraints require that all calls be authenticated, and that passwords are only transmitted over HTTPS.
+
+    The site must be accessible on limited bandwidth and screen size constrained devices.
+
+    \subsection{Technical Constraints}
+    All API calls must be authenticated, which will require the login process to store limited data on in the browser in order for the site to function.
+
+    Passwords must only be sent to the backend over HTTPS, and must never be logged or stored in plain text.
+
+    In order to leverage the Cal State LA Single Sign On, there will be changes made depending on the technologies Cal State SSO leverages.
+
+    \subsection{Risks}
+        \begin{enumerate}[leftmargin=3\parindent]
+            \item \textbf{First Administrator takeover.} The first user to create an account becomes the Admin user, so if a new deployment is reachable before its owner creates the first account, anyone who finds it can create the first account and gain full control of the site.
+                \begin{itemize}
+                    \item \textit{Impact:} The attacker would have all permissions, including approving accounts, viewing student profiles, and managing roles, and the owner would have to reset the database to recover.
+                    \item \textit{Mitigation:} The first account must be created before the site is made publicly available. This can be done with a first time setup script that creates the Admin user directly in the database before deployment, so that the site never starts without an Admin. The creation is recorded in the Security Event table so it can be reviewed. A stronger option, such as a one-time setup token supplied at install time, can be added if this risk is not acceptable.
+                \end{itemize}
+            \item \textbf{JWT theft through Cross Site Scripting.} The JWT is kept in session storage so that the front end can send it in the \textbf{Authorization} header, which means a script injected into a page can read it.
+                \begin{itemize}
+                    \item \textit{Impact:} An attacker with the JWT can act as the user until it expires after 8 hours or the user logs out. For an Admin user this includes viewing student profiles and managing accounts.
+                    \item \textit{Mitigation:} Escape all user supplied content, avoid inline and third party scripts, use a Content Security Policy, keep the JWT lifetime short, and delete the userid-hash on logout, a password reset, or when the session expires. See the CSRF Protection section.
+                \end{itemize}
+        \end{enumerate}
+
+\newpage %
+\section{System Architecture}
+This section shows how a user reaches the software, where their data goes, and what has access to it.
+The source for the diagram is \texttt{architecture\_\versionSuffix.mmd}.
+
+\begin{center}
+\IfFileExists{architecture_\versionSuffix.png}{%
+\includegraphics[width=\textwidth,height=0.45\textheight,keepaspectratio]{architecture_\versionSuffix.png}%
+}{\textit{(architecture\_\versionSuffix.png has not been generated, run \texttt{make mermaid} to create it.)}}
+\end{center}
+
+\subsection{Site Breakdown}
+\begin{enumerate}[leftmargin=3\parindent]
+    \item \textbf{Front End:} The website that runs in the user's browser. It shows the pages for each role and sends every request to the back end. It never talks to the database.
+    \item \textbf{Back End:} A Node.js and Express service that hosts the APIs. It authenticates every request, checks the role and ownership of the user, runs the business logic, and sends emails for password resets and account approvals.
+    \item \textbf{Database:} A PostgreSQL database that stores users, roles, profiles, login sessions, password resets, and security events. Only the back end can access it.
+    \item \textbf{Email service:} Delivers password reset links and account approval notices to users. The back end is the only part that sends email.
+\end{enumerate}
+
+\subsection{Request Flow}
+\begin{enumerate}[leftmargin=3\parindent]
+    \item The user opens the site in a browser, and is redirected to the login page if they are not logged in.
+    \item The front end sends the login to the back end over HTTPS, and receives a JWT.
+    \item Every later request includes the JWT. The back end uses it to find the user, checks that the user's role allows the request, and then reads or writes the database.
+    \item The back end returns the result to the front end, which displays it to the user.
+\end{enumerate}
+
+\newpage %
+\section{User Interface Design (Front End)}
+The front end consists of the user visible web pages.
+The content of all pages will be fetched from the backend and displayed to the user.
+
+All requests to the backend must contain an \textbf{Authorization} header with the JWT as a bearer token, in the form \texttt{Authorization: Bearer <JWT>}, so that the request can be linked back to the user.
+
+Upon a successful login the backend will return a JWT to the user that can be used to authenticate all future back end calls, and can be refreshed.
+
+Security best practices will be followed including leveraging CORS, CSRF and anti-replay.
+
+\subsection{Login Page Design}
+The Login Page is the first page all users see when accessing the site.
+The page must be simple, and concise.
+Users need to be able to login, create an account and reset their password from this page.
+
+    \subsubsection{Login Page}
+        \begin{enumerate}[leftmargin=3\parindent]
+            \item If the user is not logged in they will be redirected to a login page upon attempting to access any part of the site.
+            \item The login page will have three options:
+                \begin{itemize}
+                    \item Login to an existing account.
+                    \item Create a new account.
+                    \item Forgot password.
+                \end{itemize}
+        \end{enumerate}
+    \subsubsection{Logging Into an Existing Account}
+        \begin{enumerate}[leftmargin=3\parindent]
+            \item If the user decides to log into an existing account, they will be redirected to a page where they can enter their username and password in two different text fields.
+            \item The username field will be above the password field and both fields will be labeled.
+            \item There will be a forgot password button below the password field.
+            \item Underneath the forgot password button will be a login button.
+            \item The password field will be censored and each character the user enters into the field will appear as a \textbullet\ to the user.
+            \item If the user clicks the login button, the site will first check if the username is present in the database. If it is, it will confirm if the passwords match.
+            \item If the username isn't in the database or the passwords don't match, the user will stay on the login screen and will be prompted with an error telling them Incorrect Username/Password.
+            \item The error will not tell the user which was incorrect, only that one of the two was incorrect.
+            \item If the user is able to successfully login, they will be redirected to the homepage.
+        \end{enumerate}
+    \subsubsection{Forgot Password}
+        \begin{enumerate}[leftmargin=3\parindent]
+            \item If the user clicks the forgot password button, they will be redirected to a screen that tells the user a link to reset the password has been sent to the email associated with the account.
+            \item The confirmation screen should not tell the user what email it was sent to.
+            \item The link in the email will redirect the user to a reset password screen in which they will enter their new password and confirm their new password.
+            \item A Forgot Password request should expire all existing JWTs.
+            \item The forgot password mechanism is rate limited in the database, and more than 3 tries will lock the account.
+            \item A forgot password on a locked account will send an email that they must contact an adminstrator.
+        \end{enumerate}
+    \subsubsection{Creating a New Account}
+        \begin{enumerate}[leftmargin=3\parindent]
+            \item If the user decides to create a new account, they will be redirected to a page in which they click on one of three buttons that determine whether they are trying to create a Student, Faculty, or Student Organization account.
+            \item If the user clicks the student option they will be asked to enter the following information in different text fields:
+                \begin{itemize}
+                    \item First Name
+                    \item Last Name
+                    \item Username
+                    \item Password
+                    \item Confirm password
+                    \item University Email Address
+                    \item Major
+                    \item Phone number
+                \end{itemize}
+            \item If the user clicks the faculty option they will be asked to enter the following information in different text fields:
+                \begin{itemize}
+                    \item First Name
+                    \item Last Name
+                    \item Username
+                    \item Password
+                    \item Confirm password
+                    \item University Email Address
+                    \item Phone number
+                    \item Department
+                    \item Job Title
+                \end{itemize}
+            \item If the user clicks the student organization option they will be asked to enter the following information in different text fields:
+                \begin{itemize}
+                    \item Organization name
+                    \item Username
+                    \item Password
+                    \item Confirm password
+                    \item Email Address
+                    \item Description of the organization
+                \end{itemize}
+            \item The password and confirm password text fields will be censored and each character the user enters into the field will appear as a \textbullet\ to the user.
+        \end{enumerate}
+    \subsubsection{Account Validation}
+        \begin{enumerate}[leftmargin=3\parindent]
+            \item The user will not be able to create an account using an email that is already present in the system.
+            \item The system will reject any email addresses that are entered and do not end in \emph{@calstatela.edu} for \emph{Student} or \emph{Faculty}.
+            \item The system will accept any email address for \emph{Student Organization}.
+            \item If the user claims to be a \emph{Faculty} or \emph{Student Organization}, the account will be created as pending and inactive, and they will be redirected to a site telling them their account will be activated once an Administrator approves it.
+            \item A pending account cannot login. It is listed on the Administrator homepage, where an Administrator will either approve or reject it. Pending and rejected accounts have \textbf{UserActive} set to false.
+            \item To approve an account the Administrator assigns the roles for the account, and \textbf{UserActive} is set to true. The user will get a notification through their email telling them their account has been approved and they can now login.
+            \item To reject an account the Administrator may enter a reason. The account stays inactive, and the user will get a notification through their email telling them their request was not approved, including the reason if one was entered.
+            \item A rejected user cannot login or appeal within the system. They may submit a new registration with the same details, and a rejected registration does not block the email address from being used again.
+            \item Approvals and rejections are recorded in the Administrator log of recent actions.
+        \end{enumerate}
+    \subsection{Administrator Accounts}
+    Adminstrator accounts are used to manage the entire site.
+    There must always be \textbf{1} adminstrator accounts.
+    The adminstrator accounts cannot reset the password using forgot password, another adminstrator must reset the password.
+
+    \subsubsection{First Administrator}
+        \begin{enumerate}[leftmargin=3\parindent]
+            \item The first time the application starts without any users, the first user to create an account becomes the Admin user.
+            \item The first user uses the normal account creation page and endpoint, and enters the same details as any other user.
+            \item If there are no rows in the users table, the account is created active (\textbf{UserActive} set to true) with the Admin role, regardless of the account type selected. It does not wait for approval.
+            \item The check for an empty users table and the creation of the user must happen in a single database transaction, so that two requests at the same time cannot both become Admin.
+            \item Once any user exists this behavior is never used again, and every later account follows the normal Account Validation rules.
+            \item The creation is recorded in the Security Event table.
+            \item Because the first account to register becomes Admin, a new deployment must create its first account before the site is made publicly available.
+            \item A first time setup script can create the Admin user directly in the database before deployment. The script creates the user the same way as the back end, with the Admin role, a bcrypt hashed password, and \textbf{UserActive} set to true, and records the creation in the Security Event table. Because an Admin user then already exists, the first user rule above is never used.
+            \item Admin users created after this follow the Administrator Created Accounts rules.
+        \end{enumerate}
+    \subsubsection{Administrator Created Accounts}
+        \begin{enumerate}[leftmargin=3\parindent]
+            \item An Administrator can create a \emph{Student}, \emph{Faculty}, \emph{Student Organization}, or \emph{Administrator} account directly, without the registration and approval process.
+            \item The Administrator enters the same details that are required for the account type, selects the roles, and does not enter a password.
+            \item The account is created active (\textbf{UserActive} set to true) with the selected roles.
+            \item The same email rules apply: the email must be unique, and must end in \emph{@calstatela.edu} for \emph{Student} or \emph{Faculty}.
+            \item The system will email the user a link to set their password. This link follows the same rules as a Password Reset link, including the 4 hour expiry, and is recorded in the Password Reset table.
+            \item The creation is recorded in the Administrator log of recent actions.
+        \end{enumerate}
+    \subsubsection{Administrator Permissions}
+        An Adminstrator account has the following permissions:
+        \begin{enumerate}[leftmargin=3\parindent]
+            \item Reset password for any account.
+            \item Create a new account.
+            \item Approve requests for \emph{Faculty}, \emph{Student Organization}, and \emph{Administrator} accounts
+            \item Delete any event.
+            \item Lock any account
+            \item Unlock any account.
+            \item An adminstrator may not lock their own account, or remove thier account.
+        \end{enumerate}
+    \subsection{Authentication}
+        \begin{enumerate}[leftmargin=3\parindent]
+            \item The password will be sent to the server over HTTPS only. This applies to login, account creation, and password reset.
+            \item The server will hash the password with bcrypt, which generates a random per-user salt that is stored inside the hash. The server will never store or log the plain text password, and request bodies for the login, account creation, and password reset endpoints must not be logged.
+            \item The server will compare passwords using the bcrypt library's constant-time comparison. Because bcrypt only uses the first 72 bytes of a password, passwords will have a maximum length of 72 bytes.
+            \item Upon a successful login, a JSON Web Token (JWT) will be returned. Each JWT will last 8 hours, and then will expire.
+            \item The login itself lasts longer than a single JWT. Before a JWT expires it can be refreshed to receive a new 8 hour JWT, until the login session expires. Once the login session expires the user will be required to login again. The login session lifetime will start out at 7 days, and be configurable by the admin.
+            \item The JWT will be signed to prevent forgery, and will contain a userid-hash that is stored in the database to identify the user it belongs to.
+            \item The userid-hash must be deleted from the database upon expiry of the login session, a forgot-password, or logout request.
+            \item The contents of the JWT must not identify the user, and must not contain any data that is not required.
+            \item The front end will send the JWT as a bearer token in the \textbf{Authorization} header of every API request, as described in RFC 6750, in the form \texttt{Authorization: Bearer <JWT>}. The back end will only accept the JWT from this header, and must never accept it from a cookie, a URL, or a request body.
+            \item The front end will keep the JWT in the browser's session storage, so that it is removed when the tab is closed, and will never put it in a URL. The OWASP Session Management Cheat Sheet describes the trade-offs of the places a session token can be stored.
+            \item The JWT must be removed from session storage upon logout, and the back end must delete the userid-hash so that the JWT can no longer be used even if it was copied.
+            \item Password Reset links must expire after being clicked or after 4 hours.
+            \item Password reset counter for emails must be stored, and frequent resets must lock out an account and notify an administrator. An account locked by frequent resets must be unlocked by an administrator.
+        \end{enumerate}
+
+    \subsection{CSRF Protection}
+        Cross Site Request Forgery (CSRF) relies on the browser automatically attaching a credential, such as a cookie, to a request that another site causes it to make.
+        Because the JWT is sent in the \textbf{Authorization} header by the front end code and is not stored in a cookie, the browser never attaches it automatically, and the attack does not work.
+        \begin{enumerate}[leftmargin=3\parindent]
+            \item \textbf{Normal request.} The front end reads the JWT from session storage and sets the \textbf{Authorization: Bearer} header. The back end finds the user from the JWT and handles the request.
+            \item \textbf{Forged request.} A malicious site can make the browser send a request to the back end, for example by submitting a form, but it cannot read the JWT from this site, and the browser does not add the header. The request arrives without a JWT and the back end returns \textbf{401 Unauthorized}, so nothing is changed.
+            \item \textbf{No cookies.} The back end must not use a cookie to authenticate any request. If a cookie were ever added, this protection would no longer apply, and CSRF tokens and \textbf{SameSite} cookies would be required.
+            \item \textbf{CORS.} The back end will only allow the origin of the front end. A cross-origin request that sets the \textbf{Authorization} header causes the browser to send a preflight request first, and the back end will reject the preflight from any other origin.
+            \item \textbf{Cross Site Scripting.} Since the JWT can be read by scripts running on the page, a Cross Site Scripting (XSS) attack could steal it. The front end must escape all user supplied content, must not use inline scripts or third party scripts, and will use a Content Security Policy. The 8 hour JWT lifetime and the deletion of the userid-hash on logout limit the damage.
+        \end{enumerate}
+
+\newpage %
+\section{Back End Design}
+The back end will host all of the APIs to provide data to the front end.
+All APIs will be documented using OAS (OpenAPI Specification).
+
+This section covers general endpoints that are known at the time of design, the exhaustive list as well as the full specification will be written as OAS.
+
+    \subsection{Well Known Endpoints}
+        These endpoints are well defined and exist to allow for programattic development of the front end or new clients.
+
+        \begin{enumerate}[leftmargin=3\parindent]
+            \item \textbf{/api/spec/openapi-v1.yaml} OpenAPI Specification: API Version 1.
+            \item \textbf{/AGENTS.md} AI Agent Guide Capabilities: API workflow, response fields, attribution, and responsible-use guidance.
+            \item \textbf{/SKILLS.md} AI Skill: Reusable instructions for finding, checking, and presenting event data accurately.
+        \end{enumerate}
+
+    \subsection{Unauthenticated Endpoints}
+        These are the endpoints that take an optional JWT for authentication.
+        All other endpoints require authentication
+
+        \begin{enumerate}[leftmargin=3\parindent]
+            \item \textbf{/whoami}: This returns no-one if the user is not logged in, otherwise profile information.
+            \item \textbf{/login}: This endpoint will process a login request and return a JWT for future calls..
+            \item \textbf{/logout}: This endpoint will process a logout request and invalidate existing JWT mappings.
+            \item \textbf{/account/create}: This endpoint will process account creation.
+            \item \textbf{/account/forgot}: This endpoint will process forgot account password.
+        \end{enumerate}
+
+    \subsection{Profile Access}
+        Profile access is enforced by the back end on every request, following the user permissions in the SRS. Hiding a link in the front end is not sufficient.
+
+        \begin{enumerate}[leftmargin=3\parindent]
+            \item A user can always view their own profile.
+            \item A \emph{Student} can view their own profile and the profiles of \emph{Faculty} and \emph{Student Organization} accounts, but not the profiles of other students.
+            \item \emph{Faculty} can search for students by name and view student profiles.
+            \item \emph{Student Organization} accounts cannot view student profiles, or search for students, due to FERPA.
+            \item An \emph{Admin} has all permissions, and can view any profile.
+            \item A request for a profile that the user is not allowed to view must be rejected with a forbidden response, must not return any profile data, and must be recorded so that it can be shown on the Administrator homepage.
+        \end{enumerate}
+
+    \subsection{Endpoints}
+        \begin{enumerate}[leftmargin=3\parindent]
+            \item \textbf{/user/profile}: This returns the current users profile, or the profile of another user.
+            \item \textbf{/admin/users/create}: This creates an active account of any type with the selected roles, and emails the user a link to set their password. This endpoint requires the Admin role.
+            \item \textbf{/admin/users/locked}: This returns the list of locked accounts and the reason each was locked. This endpoint requires the Admin role.
+            \item \textbf{/admin/users/unlock}: This unlocks an account by clearing AccountLocked, LockReason, and FailedLoginCount, and records the action in the Security Event table. This endpoint requires the Admin role.
+        \end{enumerate}
+
+    \section{First Time Setup Script}
+        A first time setup script is provided to create the initial Admin user in the database before the application is deployed.
+
+        New versions of the software will include a migration script that is similiar.
+
+        \begin{enumerate}[leftmargin=3\parindent]
+            \item The script is run once by the person deploying the application, before the site is made available to other users.
+            \item The script prompts for a username, an email address, and a password, and the password is not echoed, written to a log, or stored in a file.
+            \item The script creates the user with the Admin role, \textbf{UserActive} set to true, and the password hashed with bcrypt in the same way as the back end.
+            \item The script records the creation in the Security Event table with the \textbf{FirstAdminCreated} event type.
+            \item The script must refuse to run, and make no changes, if an Admin user already exists.
+            \item Once the script has run, the First Administrator rule is never used.
+            \item For migrations, the setup script will do any database migrations and updates that are required for the upgrade.
+        \end{enumerate}
+
+\newpage %
+\section{Database Design}
+    The Database schema may change over time, when it does change a setup script must be run to migrate the old data to the new schema.
+
+    All tables use UUIDs for the ID column to ensure consistency.
+
+    The following are used in the table below:
+    \begin{enumerate}[leftmargin=3\parindent]
+        \item \textbf{PK} \emph{Primary Key} (unique): This is the index key for the table, always a UUID.
+        \item \textbf{UK} \emph{User Key} (unique): This is the username for login, it also must be unique.
+        \item \textbf{FK} \emph{Foriegn Key}: This is a reference to a \emph{Primary Key} in another table.
+    \end{enumerate}
+
+    \begin{landscape}
+    \thispagestyle{empty}
+    % The fancyhdr header stays in portrait inside a landscape page, so draw it in the rotated body instead.
+    \noindent\myTitle\hfill Page \thepage\\[-0.5em]
+    \rule{\linewidth}{0.4pt}
+    \subsection{Entity Relationship Diagram}
+    The diagram below shows the tables, their keys, and how they relate to each other.
+    Column descriptions are listed with each table in the following sections.
+    The source for this diagram is \texttt{database\_\versionSuffix.mmd}.
+    \begin{center}
+    \includegraphics[width=\paperwidth]{database_\versionSuffix.png}
+    \end{center}
+    \end{landscape}
+
+
+    \subsection{Tables}
+        \begin{enumerate}[leftmargin=3\parindent]
+            \item There will be a users table and a roles table.
+            \item Each role will have a name, permissions, and a unique ID.
+            \item A user will have a list of roles and a profile.
+            \item The profile will be stored in a separate table.
+            \item The users table contains a list of usernames, unique user IDs, and unique role IDs, which are used to look up the roles and profiles in their appropriate tables.
+            \item The profile table associates the profiles with the unique user IDs.
+            \item There will be an authentication table. Since all backend calls leverage a JWT, there must be a value that can be used to find the user for a given JWT without exposing any user information in the JWT.
+            \item There will be a password reset table, which tracks every reset request so that link expiry, rate limiting, and lockouts can be enforced.
+            \item There will be a security event table, which records events that require administrator notification.
+        \end{enumerate}
+
+        \subsubsection{User Table}
+            \begin{enumerate}[leftmargin=3\parindent]
+                \item \textbf{UserUUID} \textit{Key} Unique UUID for the user.
+                \item \textbf{Username} \textit{Key} Username of the user.
+                \item \textbf{HashedPassword} Hashed password for the user. This is a bcrypt hash with the salt embedded, so no separate salt column is needed.
+                \item \textbf{Email} Primary email address of the user.
+                \item \textbf{Roles} List of RoleIDs the user is part of.
+                \item \textbf{UserActive} Can be set to false to disable a user.
+                \item \textbf{AccountLocked} Set to true when the account is locked, either by failed logins or frequent password resets. An account locked by failed logins is unlocked by a forgot password reset. An account locked by frequent resets can only be unlocked by an administrator.
+                \item \textbf{LockReason} Reason the account was locked, for example failed logins or frequent resets. Empty when the account is not locked.
+                \item \textbf{FailedLoginCount} Number of consecutive failed logins. The account is locked at 5, and the count is cleared on a successful login or password reset.
+                \item \textbf{CreatedDate} Date this entry was created.
+                \item \textbf{LastUpdatedDate} Date this entry was last updated.
+            \end{enumerate}
+
+        \subsubsection{Roles Table}
+            \begin{enumerate}[leftmargin=3\parindent]
+                \item \textbf{RoleUUID} \textit{Key} Unique UUID for the role.
+                \item \textbf{RoleName} Name of the role for display.
+                \item \textbf{PermissionIDs} List of Permission IDs that the role has.
+                \item \textbf{RoleActive} Can be set to false to disable a role.
+                \item \textbf{CreatedDate} Date this entry was created.
+                \item \textbf{LastUpdatedDate} Date this entry was last updated.
+            \end{enumerate}
+
+        \subsubsection{Profiles Table}
+            \begin{enumerate}[leftmargin=3\parindent]
+                \item \textbf{UserUUID} \textit{Key} UUID of the user that this profile belongs to.
+                \item \textbf{CreatedDate} Date this entry was created.
+                \item \textbf{LastUpdatedDate} Date this entry was last updated.
+            \end{enumerate}
+
+        \subsubsection{Authentication Table}
+        The authentication table will contain at a minimum:
+            \begin{enumerate}[leftmargin=3\parindent]
+                \item \textbf{AuthUUID} \textit{Primary Key} Unique UUID that was generated and stored in the JWT, this is the lookup key to convert a JWT into a user.
+                \item \textbf{UserUUID} \textit{Key} UUID of the user that this authentication entry belongs to.
+                \item \textbf{CreatedDate} Date this entry was created.
+                \item \textbf{LastPasswordReset} Last time the password was reset.
+            \end{enumerate}
+            All entries for a user must be deleted on logout, login session expiry, or a forgot password reset, which invalidates all of their other login sessions.
+
+        \subsubsection{Password Reset Table}
+        Every password reset request creates an entry, whether or not an email was sent, so that the reset limits can be enforced without exposing them to the user.
+            \begin{enumerate}[leftmargin=3\parindent]
+                \item \textbf{ResetUUID} \textit{Primary Key} Unique UUID that is included in the password reset link.
+                \item \textbf{UserUUID} \textit{Key} UUID of the user that requested the reset.
+                \item \textbf{RequestedDate} Date and time the reset was requested. Used to limit resets to 1 every 10 minutes and to count resets. 5 or more requests within 24 hours is a frequent reset, which locks the account and notifies an administrator.
+                \item \textbf{ExpiresDate} Date and time the link expires, 4 hours after \textbf{RequestedDate}.
+                \item \textbf{UsedDate} Date and time the link was clicked. Empty until clicked, and a link with a value here is no longer valid.
+            \end{enumerate}
+            Resets for unknown accounts have no user, so they are recorded in the Security Event table instead.
+
+        \subsubsection{Security Event Table}
+            The Security Event Table contains information about security events that occured.
+            This allows detecting accounts that are frequently being reset, or unknown account resets.
+            \begin{enumerate}[leftmargin=3\parindent]
+                \item \textbf{SecurityEventUUID} \textit{Primary Key} Unique UUID for the event.
+                \item \textbf{SecurityEventType} Type of event, for example UnknownAccountReset, FrequentResetLock, FailedLoginLock, AccountUnlocked, or FirstAdminCreated.
+                \item \textbf{UserUUID} \textit{Key} UUID of the related user. NULL when the account is unknown.
+                \item \textbf{Email} Email address that was submitted, if any.
+                \item \textbf{AdminNotified} Set to true once an administrator has been notified.
+                \item \textbf{CreatedDate} Date this entry was created.
+            \end{enumerate}
+
+        \subsubsection{Events Table}
+            The Events Table contains entries for all events.
+            \begin{enumerate}[leftmargin=3\parindent]
+                \item \textbf{EventUUID} \textit{Primary Key} Unique UUID for the event.
+                \item \textbf{OwnerUUID} \textit{Foreign Key} UUID of the user that created the event.
+                \item \textbf{CreatedDate} Date the event was created.
+                \item \textbf{StartVisiblityDate} Date the event is visible.
+                \item \textbf{EndVisiblityDate} Date the event is no longer visible, defaults to EndDate.
+                \item \textbf{RVSPByDate} Last day to RVSP to the event, NULL if the event has no RVSP required.
+                \item \textbf{EventStartDate} Date the event starts.
+                \item \textbf{EventEndDate} Date the event is no longer visible, defaults to EndDate.
+                \item \textbf{LastUpdatedDate} Date this entry was last updated.
+            \end{enumerate}
+
+\newpage %
+\section{Glossary}
+    \subsection{User Facing}
+    This section defines non-technical terms that may be used in this document.
+    \begin{enumerate}[leftmargin=3\parindent]
+        \item Student Organization -- An organization that provides support to Students, and may be comprised of Faculty, Students, or non-student members.
+    \end{enumerate}
+
+    \subsection{Technical}
+    This section defines the technical terms that may be used in this document.
+    \begin{enumerate}[leftmargin=3\parindent]
+        \item AWS -- Amazon Web Services used for hosting the software.
+        \begin{enumerate}[leftmargin=3\parindent]
+            \item EC2 -- AWS Compute for running services.
+            \item RDS -- AWS Database service for managing databases.
+            \item S3 -- AWS File Storage
+        \end{enumerate}
+        \item Backend -- The portion of the software that hosts the website and database, this is the portion that the web pages reference.
+        \item Docker -- Technology for deploying sites and reproducible builds.
+        \item Frontend -- The web site and user facing view of the software, covers the aspect of the software running in the web browser.
+    \end{enumerate}
+
+    \subsection{Front End}
+    \begin{enumerate}[leftmargin=3\parindent]
+        \item Bearer token: A token that is sent in the \textbf{Authorization} header as \texttt{Authorization: Bearer <token>}, and that grants access to whoever presents it. The JWT is used as a bearer token, as defined in RFC 6750.
+        \item anti-replay: anti-replay is a method of ensuring that data sent to the server cannot be sent more than once by including a token that must be sent with each request that changes.
+    \end{enumerate}
+    \subsection{Database}
+    % include the documents glossary
+    \documentsGlossary
+
+% Add the references at the end
+\referencesSection[
+    \item OpenAPI Specification \url{https://openapis.org}
+    \item RFC 6750, The OAuth 2.0 Authorization Framework: Bearer Token Usage \url{https://datatracker.ietf.org/doc/html/rfc6750}
+    \item RFC 7519, JSON Web Token (JWT) \url{https://datatracker.ietf.org/doc/html/rfc7519}
+    \item OWASP Session Management Cheat Sheet \url{https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html}
+]
+
+\end{document}

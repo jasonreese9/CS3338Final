@@ -1,0 +1,86 @@
+% macro for the title of this doc.
+\newcommand{\documentName}{Workflow Diagram}
+\newcommand{\shortDocumentName}{WD}
+
+% include the macros from docs/project_macros_v2.tex
+\input{../project_macros_v2.tex}
+
+\begin{document}
+
+\firstPageBlock
+
+\newpage %
+\section{Introduction}
+This document shows the Snapshot 1 and Snapshot 2 workflows.
+
+This document shows the planned Snapshot 1 account workflow and the data flow in the current development starter. It follows the user roles and access rules described in the team's SRS and SDD.
+
+\newpage %
+\section{Snapshot 1 Workflow}
+\begin{center}
+\includegraphics[width=0.82\textwidth,height=0.76\textheight,keepaspectratio]{workflow_\versionSuffix.png}
+\end{center}
+
+\newpage
+\section{How the Workflow Works}
+A user opens the application and signs in or creates an account. If sign-in fails, the user checks their details and tries again. A successful sign-in opens the dashboard for that account's role. The diagram shows the profile workflow for each of the four account types.
+
+\subsection{Account Types}
+The account design includes students, faculty, student organizations, and administrators. Students receive the student role automatically. Faculty and student organization registrations wait for an administrator to approve them and assign roles, and the user is then emailed that the account is verified. Those approval steps are defined in the SRS and SDD.
+
+\subsection{Lockout and Password Recovery}
+Five failed sign-ins lock the account. A locked account is unlocked by using Forgot Password, which emails a reset link that expires after being clicked or after 4 hours. Completing a reset signs out all other sessions. Resets are limited to one every 10 minutes. Five or more resets within 24 hours lock the account and notify an administrator, and only an administrator can unlock it. A reset requested for an unknown account also notifies an administrator, but the user sees the same confirmation either way.
+
+\subsection{Saved Information and Access}
+The server checks account permissions before reading or saving protected information. Students can access their own profiles, while faculty and administrators can access student profiles according to the requirements. Student organizations cannot view student profiles. Database access is handled by the server rather than directly by the browser.
+
+The planned database separates users, roles, profiles, authentication sessions, password resets, and security events. After an allowed operation, the application displays the result. Users sign out when finished.
+
+\newpage %
+\section{Current Starter Data Flow}
+The current source code does not implement account registration or login yet. It provides the development foundation:
+\begin{enumerate}[label=\arabic*.]
+\item A user opens the React frontend at \url{http://localhost:3000}.
+\item The browser sends a request to the Express backend at \url{http://localhost:5001}.
+\item The backend inserts a visit into PostgreSQL and reads the total visit count.
+\item The backend returns the greeting and count to the frontend.
+\item The frontend displays the result. If the request fails, it displays that the backend could not be reached.
+\end{enumerate}
+Docker Compose connects the frontend, backend, and database services. The database stores visit records in the \texttt{db-data} volume. This starter page is available without a login and does not contain student account or profile records.
+
+\newpage %
+\section{Revisions at Later Snapshots}
+The diagram and this explanation will be updated when account features are implemented and when later snapshots introduce additional user actions or data flows. The Mermaid source is stored in \texttt{workflow\_\versionSuffix.mmd}; PNG and SVG versions are included for the manual and GitHub README.
+
+
+
+\newpage %
+\section{Glossary}
+    \subsection{User Facing}
+    This section defines non-technical terms that may be used in this document.
+    \begin{enumerate}[leftmargin=3\parindent]
+    	\item Student Organization -- An organization that provides support to Students, and may be comprised of Faculty, Students, or non-student members.
+    \end{enumerate}
+
+    \subsection{Technical}
+    This section defines the technical terms that may be used in this document.
+    \begin{enumerate}[leftmargin=3\parindent]
+    	\item AWS -- Amazon Web Services used for hosting the software.
+    	\begin{enumerate}[leftmargin=3\parindent]
+    		\item EC2 -- AWS Compute for running services.
+    		\item RDS -- AWS Database service for managing databases.
+    		\item S3 -- AWS File Storage
+    	\end{enumerate}
+    	\item Backend -- The portion of the software that hosts the website and database, this is the portion that the web pages reference.
+    	\item Docker -- Technology for deploying sites and reproducible builds.
+    	\item Frontend -- The web site and user facing view of the software, covers the aspect of the software running in the web browser.
+    \end{enumerate}
+
+    % include the documents glossary
+    \documentsGlossary
+
+% Add the references at the end
+\referencesSection{}
+
+\end{document}
+
