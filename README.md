@@ -5,6 +5,8 @@ This is our CS3338 final project, based on the
 
 Golden Eagle Flight Plan is designed to help students find campus events and resources and keep track of their academic preparation, career development, and community involvement. Faculty and student organizations will be able to share events, while students can find opportunities that match their interests.
 
+We use the [Jira board](https://cs3338-group-26.atlassian.net/jira/software/projects/GEFP/boards/42/backlog) to track project tasks and sprints.
+
 ## Pre-requisites
 
 Building the documentation requires `make` and `pdflatex`. On macOS, the repository's setup script installs Homebrew, MacTeX, and the additional LaTeX packages:
