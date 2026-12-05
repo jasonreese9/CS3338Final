@@ -191,65 +191,6 @@ We were able to show the site to some users and get lots of input on how they fe
 
 \newpage %
 \section {Snapshot 3 (Checkpoint 3)}
-The main goal for Snapshot 3 is to make it easier for students to find events that are useful to them. Snapshot 2 introduces RSVPs and the student scoreboard. For this checkpoint, we will focus on event identifiers, filtering, and improving the pages that different user roles see when they log in.
-
-The features below are planned objectives. We will finish the reflection after reviewing the Snapshot 2 planning and test reports. The TestRail exercises for this course are simulated rather than tests against a finished website. The tasks may change if testing shows that more time is needed for the earlier features.
-
-\subsection {Snapshot 2 Reflection}
-This reflection is still pending group review. We need to compare the Snapshot 2 objectives with its documentation and simulated TestRail run, explain which planned work was covered, and note any changes for the next checkpoint. We should not describe planned features as implemented in a working application.
-
-\begin{todolist}[leftmargin=3\parindent]
-    \item Confirm which RSVP, accommodation request, notification, and scoreboard design tasks were covered in the Snapshot 2 documents.
-    \item Summarize the simulated test scenarios and any problems that those scenarios were intended to represent.
-    \item Note any changes to the plan for Snapshot 3 based on those results.
-\end{todolist}
-
-\subsection {Event Identifiers and Filtering}
-The first objective is to help students find events without having to look through the full list every time. Faculty and student organizations will be able to add identifiers when posting events. Students will be able to choose identifiers to filter the events page, and the home page will use identifiers from a student's profile to show relevant events.
-
-\begin{todolist}[leftmargin=3\parindent]
-    \item Allow Faculty and Student Organization users to add and update event identifiers when creating or editing events.
-    \item Store event identifiers so the backend can use them when looking up events.
-    \item Add filtering controls to the events page so students can search by identifier.
-    \item Use identifiers associated with a student's profile to filter the events shown on the student home page.
-    \item Confirm what the page should show when no events match a student's identifiers.
-    \item Check that filtering only changes which events are shown and does not change who is allowed to create or manage an event.
-\end{todolist}
-
-\subsection {Role-Specific Homepages}
-We will also work on the homepages for the other account types. Our SRS describes different information and actions for Faculty, Student Organizations, and Admin users. Each page should make it easier for the user to find the features they are allowed to use.
-
-\begin{todolist}[leftmargin=3\parindent]
-    \item Update the Faculty homepage to show upcoming events, appointments, and meetings associated with the user and events related to their department.
-    \item Add a clear link from the Faculty homepage to the event creation page.
-    \item Update the Student Organization homepage to show the organization's events and provide links for creating events and editing the organization profile.
-    \item Add the planned Admin homepage sections for pending account requests, recent account and event actions, and locked accounts.
-    \item Check that each homepage follows the role-based permissions from the SRS, including the restriction on Student Organizations viewing student profiles.
-\end{todolist}
-
-\subsection {Testing and Review}
-We will prepare simulated TestRail scenarios for the filtering and homepage features, along with the Snapshot 2 features they depend on. These cases will show how we would verify the application if it were implemented.
-
-\begin{todolist}[leftmargin=3\parindent]
-    \item Create TestRail cases for filtering events by identifier and showing events that match student profile identifiers.
-    \item Create TestRail cases for the Faculty, Student Organization, and Admin homepage actions included in this checkpoint.
-    \item Document simulated security tests where unauthorized users try to open restricted pages or student profiles through a direct URL.
-    \item Prepare test cases for basic usability and accessibility, including keyboard navigation of event filters where applicable.
-    \item Record results as simulated in TestRail, and link any planned bugs or follow-up tasks to Jira.
-\end{todolist}
-
-\subsection {Snapshot 3 Deliverables}
-\begin{todolist}[leftmargin=3\parindent]
-    \item Add the new objectives and tasks for this checkpoint to Jira.
-    \item Complete the Snapshot 2 reflection after checking the team's documents and simulated TestRail results.
-    \item Complete the simulated Snapshot 3 TestRail run (R7) and include its generated summary report, labeled as simulated testing.
-    \item Update the SRS and SDD to reflect the filtering and role-specific homepage designs.
-    \item Update the User Manual, Design Spec, and Workflow Diagram to cover the new features.
-    \item List any new packages or dependencies needed for the features in the Design Spec and Docker configuration, if applicable.
-    \item Record design questions and planned work to carry into Snapshot 4.
-\end{todolist}
-
-
 \newpage %
 \section {Snapshot 4 (Original Due Date)}
 
