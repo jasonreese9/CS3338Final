@@ -1,0 +1,483 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<suite>
+	<id>S1</id>
+	<name>Master</name>
+	<description></description>
+	<sections>
+		<section>
+		<name>User Authentication</name>
+		<description>&lt;p&gt;These are the test cases related to whether the user is able to login to the system.&lt;/p&gt;</description>
+						<cases>
+												<case>
+				<id>C1</id>
+				<title>Login is Successful</title>
+												<template>Test Case (Text)</template>
+																<type>Security</type>
+																<priority>High</priority>
+																				<estimate>600</estimate>
+																								<references></references>
+																				<automation>No automation attached</automation>
+												<custom>
+											<automation_type><id>0</id><value> None</value></automation_type>
+											<is_automated>true</is_automated>
+											<preconds>&lt;ol&gt;&lt;li&gt;The account has already been created successfully and the user is not currently logged into the account.&lt;/li&gt;&lt;li&gt;The account is active and present in the database. &lt;/li&gt;&lt;/ol&gt;</preconds>
+											<steps>&lt;ol&gt;&lt;li&gt;The user should be able to log into the account using the correct username and password. If an incorrect password or username is used and the resulting combination is not found in the database, the user should not be able to log into an account.&lt;/li&gt;&lt;li&gt;The user will enter the username in a box.&lt;/li&gt;&lt;li&gt;The user will enter their password in a box.&lt;/li&gt;&lt;li&gt;The user will click login.&lt;/li&gt;&lt;/ol&gt;</steps>
+											<expected>&lt;p&gt; If both the username and password was entered correctly, the user should be able to log into the system.&lt;/p&gt;</expected>
+									</custom>
+								<is_converted>1</is_converted>
+			</case>
+															<case>
+				<id>C2</id>
+				<title>Login with empty fields</title>
+												<template>Test Case (Text)</template>
+																<type>Functional</type>
+																<priority>Low</priority>
+																				<estimate></estimate>
+																								<references></references>
+																				<automation>No automation attached</automation>
+												<custom>
+											<automation_type><id>0</id><value> None</value></automation_type>
+											<is_automated>false</is_automated>
+											<preconds>&lt;p&gt;The user is on the login page and is logged out.&lt;/p&gt;</preconds>
+											<steps>&lt;p data-pasted=&quot;true&quot;&gt;Description: Verify that users cannot log in without entering an email and password.&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;1. Leave the email field empty.&lt;/p&gt;&lt;p&gt;2. Leave the password field empty.&lt;/p&gt;&lt;p&gt;3. Click Log In.&lt;/p&gt;</steps>
+											<expected>&lt;p&gt;Required-field messages appear for both email and password. The user remains logged out and stays on the login page.&lt;/p&gt;</expected>
+									</custom>
+								<is_converted>1</is_converted>
+			</case>
+															<case>
+				<id>C11</id>
+				<title>Logout is Successful</title>
+												<template>Test Case (Text)</template>
+																<type>Other</type>
+																<priority>High</priority>
+								<assignedto>Jason Reese</assignedto>
+												<estimate>900</estimate>
+																								<references></references>
+																				<automation>No automation attached</automation>
+												<custom>
+											<automation_type><id>0</id><value> None</value></automation_type>
+											<is_automated>false</is_automated>
+											<preconds>&lt;ol&gt;&lt;li&gt;The user is logged into the site. &lt;/li&gt;&lt;/ol&gt;</preconds>
+											<steps>&lt;ol&gt;&lt;li&gt;The user shall click on their profile in the top right.&lt;/li&gt;&lt;li&gt;Then, the user will click on the log out button.&lt;/li&gt;&lt;/ol&gt;</steps>
+											<expected>&lt;p&gt;The user is now logged out and must use a username and password to sign in again.&lt;/p&gt;</expected>
+									</custom>
+								<is_converted>1</is_converted>
+			</case>
+								</cases>
+							</section>
+			<section>
+		<name>Access Management</name>
+		<description>&lt;p&gt;These are test cases related to system components that define and manage who should be able to access what parts of the system.&lt;/p&gt;</description>
+										<sections>
+		<section>
+		<name>Student Roles</name>
+		<description>&lt;p&gt;These are the test cases related to access management specifically for student roles. These test cases define what the student should and should not be able to do based on their role permissions. &lt;/p&gt;</description>
+						<cases>
+												<case>
+				<id>C3</id>
+				<title>Students are unable to access other student&apos;s profiles</title>
+												<template>Test Case (Text)</template>
+																<type>Security</type>
+																<priority>High</priority>
+																				<estimate>1800</estimate>
+																								<references></references>
+																				<automation>No automation attached</automation>
+												<custom>
+											<automation_type><id>0</id><value> None</value></automation_type>
+											<is_automated>false</is_automated>
+											<preconds>&lt;ol&gt;&lt;li&gt;The user should be logged into the system.&lt;/li&gt;&lt;li&gt;The account the user is logged into should only be assigned the student role and only have the permissions associated with the student role and permissions all users have. &lt;/li&gt;&lt;/ol&gt;</preconds>
+											<steps>&lt;ol&gt;&lt;li&gt;On the homepage, navigate to the profiles page.&lt;/li&gt;&lt;li&gt;On the profile page, try to access the search profiles page. If unable to navigate there directly, use the link cs3338group26finalproject.com/profiles/search-profiles.&lt;/li&gt;&lt;/ol&gt;</steps>
+											<expected>&lt;ol&gt;&lt;li&gt;If the user is able to navigate to the search-profiles page, it should show a HTTP 403 Forbidden Error.&lt;/li&gt;&lt;/ol&gt;</expected>
+									</custom>
+								<is_converted>1</is_converted>
+			</case>
+															<case>
+				<id>C5</id>
+				<title>Students are unable to edit events</title>
+												<template>Test Case (Text)</template>
+																<type>Security</type>
+																<priority>High</priority>
+																				<estimate>900</estimate>
+																								<references></references>
+																				<automation>No automation attached</automation>
+												<custom>
+											<automation_type><id>0</id><value> None</value></automation_type>
+											<is_automated>false</is_automated>
+											<preconds>&lt;ol&gt;&lt;li&gt;The user should log into the system using an account that only has permissions given to the student role and permissions given to every account. &lt;/li&gt;&lt;/ol&gt;</preconds>
+											<steps>&lt;ol&gt;&lt;li&gt;On the homepage, navigate to the events page.&lt;/li&gt;&lt;li&gt;On the events page, try to add an event or go to &lt;a href=&quot;//cs3338group26finalproject.com/add-event&quot;&gt;cs3338group26finalproject.com/add-event&lt;/a&gt;.&lt;/li&gt;&lt;li&gt;Go back to the events page and click on an event.&lt;/li&gt;&lt;li&gt;When viewing the event, try to edit it. If unable to edit it directly, copy the link and add /edit-event to the end of the URL.&lt;/li&gt;&lt;li&gt;Go back to the event and try to delete it. If unable to delete it directly, copy the link and add /delete-event to the end of the URL. &lt;/li&gt;&lt;/ol&gt;</steps>
+											<expected>&lt;p&gt;The user should not be able to see any options to add, edit, or delete an event. When the user attempts to visit the URLs while signed in, they will get a HTTP 403 Forbidden error.&lt;/p&gt;</expected>
+									</custom>
+								<is_converted>1</is_converted>
+			</case>
+								</cases>
+							</section>
+			<section>
+		<name>Faculty Roles</name>
+		<description>&lt;p&gt;These are the test cases related to access management specifically for faculty roles. These test cases define what the faculty should and should not be able to do based on their role permissions. &lt;/p&gt;</description>
+									</section>
+			<section>
+		<name>Student Organization Roles</name>
+		<description>&lt;p&gt;These are the test cases related to access management specifically for student organization roles. These test cases define what the student organizations should and should not be able to do based on their role permissions. &lt;/p&gt;</description>
+						<cases>
+												<case>
+				<id>C13</id>
+				<title>Student Organizations are unable to access student profiles.</title>
+												<template>Test Case (Text)</template>
+																<type>Security</type>
+																<priority>High</priority>
+																				<estimate>1800</estimate>
+																								<references></references>
+																				<automation>No automation attached</automation>
+												<custom>
+											<automation_type><id>0</id><value> None</value></automation_type>
+											<is_automated>false</is_automated>
+											<preconds>&lt;ol&gt;&lt;li&gt;The user should be logged into the system.&lt;/li&gt;&lt;li&gt;The account the user is logged into should only be assigned the student organization role and only have the permissions associated with the student organization role and permissions all users have.&lt;/li&gt;&lt;li&gt;The user is on the homepage for Student Organizations.&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;/li&gt;&lt;/ol&gt;</preconds>
+											<steps>&lt;ol&gt;&lt;li&gt;On the homepage, the user should attempt to navigate to the search profiles page.&lt;/li&gt;&lt;li&gt;If they are unable to directly access the search profiles page, the user should go to their profile and try to navigate to the search profiles page from there.&lt;/li&gt;&lt;li&gt;If the user is unable to navigate to the search profiles page directly, they should use the link &lt;a data-fr-linked=&quot;true&quot; href=&quot;//cs3338group26finalproject.com/profiles/search-profiles&quot;&gt;cs3338group26finalproject.com/profiles/search-profiles&lt;/a&gt;.&lt;/li&gt;&lt;/ol&gt;</steps>
+											<expected>&lt;p&gt;The user is unable to navigate to the search profiles page as there are no links or buttons on the pages that allow the user to be redirected to the search profiles page. When the user attempts to access the search profiles page through a directly link, they receive an HTTP 403 Forbidden error.&lt;/p&gt;</expected>
+									</custom>
+								<is_converted>1</is_converted>
+			</case>
+								</cases>
+							</section>
+			<section>
+		<name>Admin Roles</name>
+		<description>&lt;p&gt;These are the test cases for access management related to admin roles. These test cases verify that admins have access to every admin permission and that the system always has at least one admin.&lt;/p&gt;</description>
+						<cases>
+												<case>
+				<id>C17</id>
+				<title>Admins are unable to edit their own admin permissions.</title>
+												<template>Test Case (Text)</template>
+																<type>Functional</type>
+																<priority>Critical</priority>
+																				<estimate></estimate>
+																								<references></references>
+																				<automation>No automation attached</automation>
+												<custom>
+											<automation_type><id>0</id><value> None</value></automation_type>
+											<is_automated>false</is_automated>
+											<preconds>&lt;ol&gt;&lt;li&gt;The user is logged into an admin account.&lt;/li&gt;&lt;li&gt;The user goes to &lt;a data-fr-linked=&quot;true&quot; href=&quot;//cs3338group26finalproject.com/admin&quot;&gt;cs3338group26finalproject.com/admin&lt;/a&gt;.&lt;/li&gt;&lt;/ol&gt;</preconds>
+											<steps>&lt;ol&gt;&lt;li&gt;The user will locate the edit permissions button and click it.&lt;/li&gt;&lt;li&gt;There, the user will search for their account by name and click on both edit roles and edit permissions&lt;/li&gt;&lt;li&gt;The user should edit the roles of their account to add and remove student, faculty, and student organization roles.&lt;/li&gt;&lt;li&gt;&lt;p&gt;The user will save the changes and ensure the changes remain after closing and reopening the page.&lt;/p&gt;&lt;/li&gt;&lt;li&gt;&lt;p&gt;The user should edit the permissions of their account to add and remove permissions associated with the roles for student, faculty, and student organization.&lt;/p&gt;&lt;/li&gt;&lt;li&gt;&lt;p&gt;The user will save the changes and confirm the changes remain after closing and reopening the page.&lt;/p&gt;&lt;/li&gt;&lt;li&gt;&lt;p&gt;The user will attempt to edit the roles of their account to remove the admin role and will be unable to remove them. &lt;/p&gt;&lt;/li&gt;&lt;li&gt;&lt;p&gt;The user will attempt to edit all of the permissions of their account to remove permissions associated with the admin role and are prevented from removing them.&lt;/p&gt;&lt;/li&gt;&lt;li data-pasted=&quot;true&quot;&gt;&lt;p&gt;The user will save any changes and confirm that they still have their admin role and permissions after closing and reopening the page.&lt;/p&gt;&lt;/li&gt;&lt;li&gt;&lt;p&gt;The user should revert any saved changes to roles and permissions back to the state they were in before the user edited them.&lt;/p&gt;&lt;/li&gt;&lt;li&gt;&lt;p&gt;The user should save the changes and confirm their roles and permissions were reverted after closing and reopening the page.&lt;/p&gt;&lt;/li&gt;&lt;/ol&gt;</steps>
+											<expected>&lt;ul&gt;&lt;li&gt;The admin is able to edit their roles and permissions to remove any roles or permissions that are not associated with the admin role.&lt;/li&gt;&lt;li&gt;The admin is unable to edit their own roles and permissions to remove the admin role or any permissions associated with the admin role.&lt;/li&gt;&lt;li&gt;Changes to all non-admin roles and permissions are made if the admin saves the changes.&lt;/li&gt;&lt;li&gt;Changes to the roles and permissions of a user remain after the page is closed and reopened if the changes were saved.&lt;/li&gt;&lt;li&gt;The admin still has the admin role and permissions after closing and reopening the page.&lt;/li&gt;&lt;li&gt;The admins roles and permissions are reverted and the changes remain after closing and reopening the page.&lt;/li&gt;&lt;/ul&gt;</expected>
+									</custom>
+								<is_converted>1</is_converted>
+			</case>
+															<case>
+				<id>C18</id>
+				<title>Admins are able to edit permissions.</title>
+												<template>Test Case (Text)</template>
+																<type>Functional</type>
+																<priority>Critical</priority>
+																				<estimate>2700</estimate>
+																								<references></references>
+																				<automation>No automation attached</automation>
+												<custom>
+											<automation_type><id>0</id><value> None</value></automation_type>
+											<is_automated>false</is_automated>
+											<preconds>&lt;ol&gt;&lt;li&gt;The user is logged into an admin account.&lt;/li&gt;&lt;li&gt;The user goes to &lt;a data-fr-linked=&quot;true&quot; href=&quot;//cs3338group26finalproject.com/admin&quot;&gt;cs3338group26finalproject.com/admin&lt;/a&gt;.&lt;/li&gt;&lt;li&gt;There is another account in the system created for testing with the admin role and permissions. This account will be referred to as the test account in this test case.&lt;/li&gt;&lt;/ol&gt;</preconds>
+											<steps>&lt;ol&gt;&lt;li&gt;The user will locate the edit permissions button and click it.&lt;/li&gt;&lt;li&gt;There, the user will search for the test account by name and click on both edit roles and edit permissions for the test account.&lt;/li&gt;&lt;li&gt;The user should edit the roles of the test account to add and remove student, faculty, student organization, and admin roles.&lt;/li&gt;&lt;li data-pasted=&quot;true&quot;&gt;The user will save the changes and ensure the changes remain after closing and reopening the page.&lt;/li&gt;&lt;li&gt;The user should edit the permissions of the test account to add and remove permissions associated with the roles for student, faculty, student organization, and admin.&lt;/li&gt;&lt;li data-pasted=&quot;true&quot;&gt;The user will save the changes and confirm the changes remain after closing and reopening the page.&lt;/li&gt;&lt;li&gt;The user should revert those roles and permissions back to the state they were in before the user edited them.&lt;/li&gt;&lt;li&gt;The user should save the changes and confirm the test account&apos;s roles and permissions were reverted after closing and reopening the page.&lt;/li&gt;&lt;/ol&gt;</steps>
+											<expected>&lt;ul&gt;&lt;li&gt;The admin is able to edit the roles of another user and the permissions of another user.&lt;/li&gt;&lt;li&gt;The changes to these roles and permissions are made if the admin saves the changes.&lt;/li&gt;&lt;li&gt;Changes to the roles and permissions of a user remain after the page is closed and reopened if the changes were saved.&lt;/li&gt;&lt;li&gt;The test account&apos;s roles and permissions are reverted and the changes remain after closing and reopening the page.&lt;/li&gt;&lt;/ul&gt;</expected>
+									</custom>
+								<is_converted>1</is_converted>
+			</case>
+								</cases>
+								<sections>
+		<section>
+		<name>Default Admin</name>
+		<description>&lt;p&gt;Tests related to the default admin account and it&apos;s permissions.&lt;/p&gt;</description>
+						<cases>
+												<case>
+				<id>C16</id>
+				<title>Default admin account has admin permissions.</title>
+												<template>Test Case (Text)</template>
+																<type>Functional</type>
+																<priority>Critical</priority>
+																				<estimate>1800</estimate>
+																								<references></references>
+																				<automation>No automation attached</automation>
+												<custom>
+											<automation_type><id>0</id><value> None</value></automation_type>
+											<is_automated>false</is_automated>
+											<preconds>&lt;ol&gt;&lt;li&gt;The user has the credentials for the default admin account.&lt;/li&gt;&lt;li&gt;The user is not logged in and is on the login page.&lt;/li&gt;&lt;/ol&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;</preconds>
+											<steps>&lt;ol&gt;&lt;li&gt;The user will log in using the default admin credentials they were provided.&lt;/li&gt;&lt;li&gt;The user should go to &lt;a data-fr-linked=&quot;true&quot; href=&quot;https://cs3338group26finalproject.com/admin&quot;&gt;cs3338group26finalproject.com/admin&lt;/a&gt; and navigate to edit permissions.&lt;/li&gt;&lt;li&gt;When the user is on the edit permissions page, they will search for their account by name and confirm that their account has the admin role and every permission under the admin group in the edit permissions page is enabled.&lt;/li&gt;&lt;/ol&gt;</steps>
+											<expected>&lt;p&gt;The user is able to log into the default admin account and the account has the admin role and associated permissions.&lt;/p&gt;</expected>
+									</custom>
+								<is_converted>1</is_converted>
+			</case>
+								</cases>
+							</section>
+	</sections>
+			</section>
+	</sections>
+			</section>
+			<section>
+		<name>Scoreboard</name>
+		<description>&lt;p&gt;Tracks student task completion, levels, and badges across Academic Preparation, Career Development, and Community &amp; Leadership.&lt;/p&gt;</description>
+						<cases>
+												<case>
+				<id>C4</id>
+				<title>Mark an academic preparation task as completed</title>
+												<template>Test Case (Text)</template>
+																<type>Other</type>
+																<priority>Medium</priority>
+																				<estimate></estimate>
+																								<references></references>
+																				<automation>No automation attached</automation>
+												<custom>
+											<automation_type><id>0</id><value> None</value></automation_type>
+											<is_automated>false</is_automated>
+											<preconds>&lt;p&gt;A student is logged in and has an incomplete Academic Preparation task available.&lt;/p&gt;</preconds>
+											<steps>&lt;p data-pasted=&quot;true&quot;&gt;Description: Verify that completing a task updates the student&apos;s scoreboard.&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;1. Open the Scoreboard tab.&lt;/p&gt;&lt;p&gt;2. Select an incomplete Academic Preparation task.&lt;/p&gt;&lt;p&gt;3. Mark the task as completed.&lt;/p&gt;&lt;p&gt;4. Refresh or reopen the Scoreboard.&lt;/p&gt;</steps>
+											<expected>&lt;p&gt;The task appears as completed, and the scoreboard reflects its contribution to Academic Preparation. The completion remains saved after reopening the scoreboard.&lt;/p&gt;</expected>
+									</custom>
+								<is_converted>1</is_converted>
+			</case>
+								</cases>
+							</section>
+			<section>
+		<name>Snapshot 3 - Event Filtering and Role Homepages</name>
+		<description>&lt;p&gt;Tests for event filtering, personalized event recommendations, role-specific homepages, and access permissions planned for Snapshot 3.&lt;/p&gt;</description>
+						<cases>
+												<case>
+				<id>C19</id>
+				<title>Student can filter events by identifier</title>
+												<template>Test Case (Text)</template>
+																<type>Functional</type>
+																<priority>Medium</priority>
+																				<estimate></estimate>
+																								<references></references>
+																				<automation>No automation attached</automation>
+												<custom>
+											<automation_type><id>0</id><value> None</value></automation_type>
+											<is_automated>false</is_automated>
+											<preconds>&lt;p&gt;A student account is logged in. The events page contains multiple events with different identifiers, such as Academic Preparation, Career Development, and Community &amp; Leadership.&lt;/p&gt;</preconds>
+											<steps>&lt;p data-pasted=&quot;true&quot;&gt;1. Log in using a student account.&lt;/p&gt;&lt;p&gt;2. Open the events page.&lt;/p&gt;&lt;p&gt;3. Locate the event filtering options.&lt;/p&gt;&lt;p&gt;4. Select the Career Development identifier.&lt;/p&gt;&lt;p&gt;5. Review the displayed events.&lt;/p&gt;</steps>
+											<expected>&lt;p&gt;The events page should only display events that match the selected Career Development identifier. Events without that identifier should not appear in the filtered results.&lt;/p&gt;</expected>
+									</custom>
+								<is_converted>1</is_converted>
+			</case>
+															<case>
+				<id>C20</id>
+				<title>Student receives events matching their profile</title>
+												<template>Test Case (Text)</template>
+																<type>Functional</type>
+																<priority>Medium</priority>
+																				<estimate></estimate>
+																								<references></references>
+																				<automation>No automation attached</automation>
+												<custom>
+											<automation_type><id>0</id><value> None</value></automation_type>
+											<is_automated>false</is_automated>
+											<preconds>&lt;p&gt;A student account exists with a completed profile containing a major, academic year, and career interests. Multiple events are available with different identifiers.&lt;/p&gt;</preconds>
+											<steps>&lt;p data-pasted=&quot;true&quot;&gt;1. Log in using a student account.&lt;/p&gt;&lt;p&gt;2. Open the student&apos;s profile and verify the saved information.&lt;/p&gt;&lt;p&gt;3. Navigate to the events page.&lt;/p&gt;&lt;p&gt;4. View the automatically personalized events.&lt;/p&gt;&lt;p&gt;5. Compare the event identifiers with the student&apos;s profile information.&lt;/p&gt;</steps>
+											<expected>&lt;p&gt;The events page should automatically filter events based on identifiers associated with the student&apos;s profile. Events matching their major, academic year, or career interests should appear in the personalized results.&lt;/p&gt;</expected>
+									</custom>
+								<is_converted>1</is_converted>
+			</case>
+															<case>
+				<id>C21</id>
+				<title>Faculty can access the faculty homepage</title>
+												<template>Test Case (Text)</template>
+																<type>Functional</type>
+																<priority>Medium</priority>
+																				<estimate></estimate>
+																								<references></references>
+																				<automation>No automation attached</automation>
+												<custom>
+											<automation_type><id>0</id><value> None</value></automation_type>
+											<is_automated>false</is_automated>
+											<preconds>&lt;p&gt;A faculty account has been approved by an administrator and is active. The faculty homepage is available in the system.&lt;/p&gt;</preconds>
+											<steps>&lt;p data-pasted=&quot;true&quot;&gt;1. Open the application&apos;s login page.&lt;/p&gt;&lt;p&gt;2. Enter the credentials for an approved faculty account.&lt;/p&gt;&lt;p&gt;3. Click Login.&lt;/p&gt;&lt;p&gt;4. Observe which homepage is displayed.&lt;/p&gt;&lt;p&gt;5. Check the available navigation options.&lt;/p&gt;</steps>
+											<expected>&lt;p&gt;The faculty user should be directed to the faculty homepage after logging in successfully. The page should show the navigation options intended for faculty accounts, including access to permitted event-management and student-search functions.&lt;/p&gt;</expected>
+									</custom>
+								<is_converted>1</is_converted>
+			</case>
+															<case>
+				<id>C22</id>
+				<title>Student organization can access its homepage</title>
+												<template>Test Case (Text)</template>
+																<type>Functional</type>
+																<priority>Medium</priority>
+																				<estimate></estimate>
+																								<references></references>
+																				<automation>No automation attached</automation>
+												<custom>
+											<automation_type><id>0</id><value> None</value></automation_type>
+											<is_automated>false</is_automated>
+											<preconds>&lt;p&gt;&lt;em&gt;Student organization can access its homepage&lt;/em&gt;&lt;/p&gt;</preconds>
+											<steps>&lt;p data-pasted=&quot;true&quot;&gt;1. Open the application&apos;s login page.&lt;/p&gt;&lt;p&gt;2. Enter the credentials for an approved student organization account.&lt;/p&gt;&lt;p&gt;3. Click Login.&lt;/p&gt;&lt;p&gt;4. Observe which homepage is displayed.&lt;/p&gt;&lt;p&gt;5. Check the available navigation options.&lt;/p&gt;&lt;p&gt;6. Attempt to access the event-management section.&lt;/p&gt;</steps>
+											<expected>&lt;p&gt;The student organization should be directed to its appropriate homepage after logging in. The account should have access to event-management features, such as creating, updating, and canceling events, but should not have access to private student profiles.&lt;/p&gt;</expected>
+									</custom>
+								<is_converted>1</is_converted>
+			</case>
+															<case>
+				<id>C23</id>
+				<title>Student cannot access faculty-only homepage</title>
+												<template>Test Case (Text)</template>
+																<type>Functional</type>
+																<priority>Medium</priority>
+																				<estimate></estimate>
+																								<references></references>
+																				<automation>No automation attached</automation>
+												<custom>
+											<automation_type><id>0</id><value> None</value></automation_type>
+											<is_automated>false</is_automated>
+											<preconds>&lt;p&gt;An active student account exists. The system has separate student and faculty homepages, and the faculty homepage is restricted to authorized users.&lt;/p&gt;</preconds>
+											<steps>&lt;p data-pasted=&quot;true&quot;&gt;1. Open the application&apos;s login page.&lt;/p&gt;&lt;p&gt;2. Log in using a student account.&lt;/p&gt;&lt;p&gt;3. Check the available homepage and navigation options.&lt;/p&gt;&lt;p&gt;4. Attempt to access the faculty homepage directly using its URL, if available.&lt;/p&gt;&lt;p&gt;5. Observe how the system responds.&lt;/p&gt;</steps>
+											<expected>&lt;p&gt;The student should only have access to features permitted for student accounts. Faculty-only navigation options should not be available, and attempts to access restricted faculty pages directly should be denied. No restricted faculty information or functionality should be accessible.&lt;/p&gt;</expected>
+									</custom>
+								<is_converted>1</is_converted>
+			</case>
+															<case>
+				<id>C24</id>
+				<title>Student can view multiple events with the same identifier</title>
+												<template>Test Case (Text)</template>
+																<type>Functional</type>
+																<priority>Medium</priority>
+																				<estimate></estimate>
+																								<references></references>
+																				<automation>No automation attached</automation>
+												<custom>
+											<automation_type><id>0</id><value> None</value></automation_type>
+											<is_automated>false</is_automated>
+											<preconds>&lt;p data-pasted=&quot;true&quot;&gt;A student account exists. At least two events have the Career Development identifier, and another event has a different identifier.&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;</preconds>
+											<steps>&lt;ol data-pasted=&quot;true&quot;&gt;&lt;li&gt;&lt;p&gt;Log in using a student account.&lt;/p&gt;&lt;/li&gt;&lt;li&gt;&lt;p&gt;Navigate to the events page.&lt;/p&gt;&lt;br&gt;&lt;/li&gt;&lt;li&gt;&lt;p&gt;Select the Career Development filter.&lt;/p&gt;&lt;br&gt;&lt;/li&gt;&lt;li&gt;&lt;p&gt;Review the displayed events.&lt;/p&gt;&lt;br&gt;&lt;/li&gt;&lt;li&gt;&lt;p&gt;Check whether all matching events appear.&lt;/p&gt;&lt;br&gt;&lt;/li&gt;&lt;/ol&gt;</steps>
+											<expected>&lt;p&gt;All events associated with Career Development should appear. Events without that identifier should be excluded from the filtered results.&lt;/p&gt;</expected>
+									</custom>
+								<is_converted>1</is_converted>
+			</case>
+															<case>
+				<id>C25</id>
+				<title>Faculty can update event identifiers</title>
+												<template>Test Case (Text)</template>
+																<type>Functional</type>
+																<priority>Medium</priority>
+																				<estimate></estimate>
+																								<references></references>
+																				<automation>No automation attached</automation>
+												<custom>
+											<automation_type><id>0</id><value> None</value></automation_type>
+											<is_automated>false</is_automated>
+											<preconds>&lt;p&gt;An approved faculty account exists and has created an event with the Academic Preparation identifier&lt;/p&gt;</preconds>
+											<steps>&lt;ol data-pasted=&quot;true&quot;&gt;&lt;li&gt;&lt;p&gt;Log in using the faculty account.&lt;/p&gt;&lt;/li&gt;&lt;li&gt;&lt;p&gt;Navigate to the event-management page.&lt;/p&gt;&lt;/li&gt;&lt;li&gt;&lt;p&gt;Select an existing event.&lt;/p&gt;&lt;/li&gt;&lt;li&gt;&lt;p&gt;Change its identifier from Academic Preparation to Career Development.&lt;/p&gt;&lt;/li&gt;&lt;li&gt;&lt;p&gt;Save the changes&lt;/p&gt;&lt;/li&gt;&lt;li&gt;&lt;p&gt;Open the events page and filter using the new identifier.&lt;/p&gt;&lt;/li&gt;&lt;/ol&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;&lt;/p&gt;</steps>
+											<expected>&lt;p&gt;The changes should save successfully. The event should appear when filtering by Career Development and should no longer appear when filtering only by the removed identifier.&lt;/p&gt;</expected>
+									</custom>
+								<is_converted>1</is_converted>
+			</case>
+															<case>
+				<id>C26</id>
+				<title>Event filtering handles no matching results</title>
+												<template>Test Case (Text)</template>
+																<type>Functional</type>
+																<priority>Medium</priority>
+																				<estimate></estimate>
+																								<references></references>
+																				<automation>No automation attached</automation>
+												<custom>
+											<automation_type><id>0</id><value> None</value></automation_type>
+											<is_automated>false</is_automated>
+											<preconds>&lt;p&gt;A student account exists. The system contains events, but none match the identifier selected for testing.&lt;/p&gt;</preconds>
+											<steps>&lt;ol data-pasted=&quot;true&quot;&gt;&lt;li&gt;&lt;p&gt;Log in using a student account.&lt;/p&gt;&lt;/li&gt;&lt;li&gt;&lt;p&gt;Navigate to the events page.&lt;/p&gt;&lt;/li&gt;&lt;li&gt;&lt;p&gt;Select an identifier that has no matching events.&lt;/p&gt;&lt;/li&gt;&lt;li&gt;&lt;p&gt;Observe the displayed results.&lt;/p&gt;&lt;br&gt;&lt;br&gt;&lt;/li&gt;&lt;/ol&gt;</steps>
+											<expected>&lt;p&gt;The system should not display unrelated events as matches. It should provide a clear indication that no matching events were found, subject to the team&apos;s final empty-state design.&lt;/p&gt;</expected>
+									</custom>
+								<is_converted>1</is_converted>
+			</case>
+															<case>
+				<id>C27</id>
+				<title>Faculty can access event creation from their homepage</title>
+												<template>Test Case (Text)</template>
+																<type>Functional</type>
+																<priority>Medium</priority>
+																				<estimate></estimate>
+																								<references></references>
+																				<automation>No automation attached</automation>
+												<custom>
+											<automation_type><id>0</id><value> None</value></automation_type>
+											<is_automated>false</is_automated>
+											<preconds>&lt;p&gt;An approved faculty account exists and the event creation feature is available.&lt;/p&gt;</preconds>
+											<steps>&lt;ol data-pasted=&quot;true&quot;&gt;&lt;li&gt;&lt;p&gt;Log in using the faculty account.&lt;/p&gt;&lt;/li&gt;&lt;li&gt;&lt;p&gt;Open the faculty homepage&lt;/p&gt;&lt;/li&gt;&lt;li&gt;&lt;p&gt;Locate the option to create an event.&lt;/p&gt;&lt;/li&gt;&lt;li&gt;&lt;p&gt;Select the event creation option.&lt;/p&gt;&lt;/li&gt;&lt;li&gt;&lt;p&gt;Observe the page displayed&lt;/p&gt;&lt;br&gt;&lt;/li&gt;&lt;/ol&gt;</steps>
+											<expected>&lt;p&gt;The faculty account should be able to access the event creation page. The page should provide fields for event information, including the title, date, location, and identifiers.&lt;/p&gt;</expected>
+									</custom>
+								<is_converted>1</is_converted>
+			</case>
+															<case>
+				<id>C28</id>
+				<title>Student organization can update its own events</title>
+												<template>Test Case (Text)</template>
+																<type>Functional</type>
+																<priority>Medium</priority>
+																				<estimate></estimate>
+																								<references></references>
+																				<automation>No automation attached</automation>
+												<custom>
+											<automation_type><id>0</id><value> None</value></automation_type>
+											<is_automated>false</is_automated>
+											<preconds>&lt;p&gt;An approved student organization account exists and has at least one event associated with it.&lt;/p&gt;</preconds>
+											<steps>&lt;ol data-pasted=&quot;true&quot;&gt;&lt;li&gt;&lt;p&gt;Log in using the student organization account.&lt;/p&gt;&lt;/li&gt;&lt;li&gt;&lt;p&gt;Open the organization&apos;s event-management page.&lt;/p&gt;&lt;/li&gt;&lt;li&gt;&lt;p&gt;Select an event created by the organization.&lt;/p&gt;&lt;/li&gt;&lt;li&gt;&lt;p&gt;Update the event description or scheduled time.&lt;/p&gt;&lt;/li&gt;&lt;li&gt;&lt;p&gt;Save the changes.&lt;/p&gt;&lt;/li&gt;&lt;li&gt;&lt;p&gt;Reopen the event to verify the updates.&lt;/p&gt;&lt;/li&gt;&lt;/ol&gt;</steps>
+											<expected>&lt;p&gt;The organization should be able to update its own event successfully. The changes should remain saved when the event is reopened.&lt;/p&gt;</expected>
+									</custom>
+								<is_converted>1</is_converted>
+			</case>
+															<case>
+				<id>C29</id>
+				<title>Administrator can review pending faculty registrations</title>
+												<template>Test Case (Text)</template>
+																<type>Functional</type>
+																<priority>Medium</priority>
+																				<estimate></estimate>
+																								<references></references>
+																				<automation>No automation attached</automation>
+												<custom>
+											<automation_type><id>0</id><value> None</value></automation_type>
+											<is_automated>false</is_automated>
+											<preconds>&lt;p&gt;An administrator account exists. A faculty member has submitted a registration request that is waiting for approval.&lt;/p&gt;</preconds>
+											<steps>&lt;p data-pasted=&quot;true&quot;&gt;&lt;br&gt;&lt;/p&gt;&lt;ol&gt;&lt;li&gt;&lt;p&gt;Log in using an administrator account.&lt;/p&gt;&lt;/li&gt;&lt;li&gt;&lt;p&gt;Navigate to the account-management section.&lt;/p&gt;&lt;/li&gt;&lt;li&gt;&lt;p&gt;Open the pending registration requests.&lt;/p&gt;&lt;/li&gt;&lt;li&gt;&lt;p&gt;Find the faculty registration request.&lt;/p&gt;&lt;/li&gt;&lt;li&gt;&lt;p&gt;Review the account information.&lt;/p&gt;&lt;/li&gt;&lt;li&gt;&lt;p&gt;Approve the account.&lt;/p&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;/li&gt;&lt;/ol&gt;</steps>
+											<expected>&lt;p&gt;The administrator should be able to review and approve the pending registration. The faculty account should receive the appropriate role and become active, and the user should receive an approval notification by email as described in the SDD.&lt;/p&gt;</expected>
+									</custom>
+								<is_converted>1</is_converted>
+			</case>
+															<case>
+				<id>C30</id>
+				<title>Student can use event filters with keyboard controls</title>
+												<template>Test Case (Text)</template>
+																<type>Other</type>
+																<priority>Medium</priority>
+																				<estimate></estimate>
+																								<references></references>
+																				<automation>No automation attached</automation>
+												<custom>
+											<automation_type><id>0</id><value> None</value></automation_type>
+											<is_automated>false</is_automated>
+											<preconds>&lt;p&gt;The events page is available and includes filter controls. A student account is active.&lt;/p&gt;</preconds>
+											<steps>&lt;ol data-pasted=&quot;true&quot;&gt;&lt;li&gt;&lt;p&gt;Log in using a student account.&lt;/p&gt;&lt;/li&gt;&lt;li&gt;&lt;p&gt;Navigate to the events page.&lt;/p&gt;&lt;/li&gt;&lt;li&gt;&lt;p&gt;Use only the keyboard to navigate the page.&lt;/p&gt;&lt;/li&gt;&lt;li&gt;&lt;p&gt;Press Tab to reach the event filters.&lt;/p&gt;&lt;/li&gt;&lt;li&gt;&lt;p&gt;Use the keyboard to select an identifier.&lt;/p&gt;&lt;/li&gt;&lt;li&gt;&lt;p&gt;Apply the filter and observe the results.&lt;/p&gt;&lt;/li&gt;&lt;/ol&gt;</steps>
+											<expected>&lt;p&gt;The event filtering controls should be reachable and usable through the keyboard. The selected filter should work without requiring a mouse.&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;</expected>
+									</custom>
+								<is_converted>1</is_converted>
+			</case>
+								</cases>
+							</section>
+			<section>
+		<name>Snapshot 4 - Final Regression and Security Testing</name>
+		<description>&lt;p&gt;This section covers the final simulated testing scenarios for the Golden Eagle Flight Plan project. The tests focus on account registration, user permissions, event management, RSVPs, scoreboard progress, security, and regression testing to verify that previously developed features continue to work as expected.&lt;/p&gt;</description>
+						<cases>
+												<case>
+				<id>C31</id>
+				<title>Student receives notification when an RSVP&apos;d event is updated</title>
+												<template>Test Case (Text)</template>
+																<type>Functional</type>
+																<priority>High</priority>
+																				<estimate></estimate>
+																								<references></references>
+																				<automation>No automation attached</automation>
+												<custom>
+											<automation_type><id>0</id><value> None</value></automation_type>
+											<is_automated>false</is_automated>
+											<preconds>&lt;p&gt;An active student account exists and has RSVP&apos;d to an upcoming event. An approved faculty or student organization account has permission to edit that event. Event notifications are enabled.&lt;/p&gt;</preconds>
+											<steps>&lt;p data-pasted=&quot;true&quot;&gt;1. Log in using a student account.&lt;/p&gt;&lt;p&gt;2. Open the events page.&lt;/p&gt;&lt;p&gt;3. Select an upcoming event and RSVP.&lt;/p&gt;&lt;p&gt;4. Log in using an approved faculty or student organization account.&lt;/p&gt;&lt;p&gt;5. Open the same event and change its scheduled time or location.&lt;/p&gt;&lt;p&gt;6. Save the changes.&lt;/p&gt;&lt;p&gt;7. Return to the student account and check for event notifications.&lt;/p&gt;</steps>
+											<expected>&lt;p&gt;The student should receive a notification that the event they RSVP&apos;d to has been updated. The notification should identify the affected event and provide the updated information, such as the new time or location.&lt;/p&gt;</expected>
+									</custom>
+								<is_converted>1</is_converted>
+			</case>
+								</cases>
+							</section>
+	</sections>
+</suite>
