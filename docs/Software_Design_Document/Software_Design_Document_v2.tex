@@ -309,7 +309,7 @@ This section covers general endpoints that are known at the time of design, the 
             \item \textbf{/admin/users/locked}: This returns the list of locked accounts and the reason each was locked. This endpoint requires the Admin role.
             \item \textbf{/admin/users/unlock}: This unlocks an account by clearing AccountLocked, LockReason, and FailedLoginCount, and records the action in the Security Event table. This endpoint requires the Admin role.
         \end{enumerate}
-
+\newpage %
     \section{First Time Setup Script}
         A first time setup script is provided to create the initial Admin user in the database before the application is deployed.
 
