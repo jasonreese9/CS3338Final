@@ -58,8 +58,6 @@ The only calls that do not require authentication are the Unauthenticated Endpoi
 
     Passwords must only be sent to the backend over HTTPS, and must never be logged or stored in plain text.
 
-    In order to leverage the Cal State LA Single Sign On, there will be changes made depending on the technologies Cal State SSO leverages.
-
     \subsection{Risks}
         \begin{enumerate}[leftmargin=3\parindent]
             \item \textbf{First Administrator takeover.} The first user to create an account becomes the Admin user, so if a new deployment is reachable before its owner creates the first account, anyone who finds it can create the first account and gain full control of the site.
@@ -191,7 +189,7 @@ Users need to be able to login, create an account and reset their password from 
             \item The system will reject any email addresses that are entered and do not end in \emph{@calstatela.edu} for \emph{Student} or \emph{Faculty}.
             \item The system will accept any email address for \emph{Student Organization}.
             \item If the user claims to be a \emph{Faculty} or \emph{Student Organization}, the account will be created as pending and inactive, and they will be redirected to a site telling them their account will be activated once an Administrator approves it.
-            \item A pending account cannot login. It is listed on the Administrator homepage, where an Administrator will either approve or reject it. Pending and rejected accounts have \textbf{UserActive} set to false.
+            \item A pending account cannot login. Pending and rejected accounts have \textbf{UserActive} set to false.
             \item To approve an account the Administrator assigns the roles for the account, and \textbf{UserActive} is set to true. The user will get a notification through their email telling them their account has been approved and they can now login.
             \item To reject an account the Administrator may enter a reason. The account stays inactive, and the user will get a notification through their email telling them their request was not approved, including the reason if one was entered.
             \item A rejected user cannot login or appeal within the system. They may submit a new registration with the same details, and a rejected registration does not block the email address from being used again.
@@ -299,14 +297,13 @@ This section covers general endpoints that are known at the time of design, the 
             \item \emph{Faculty} can search for students by name and view student profiles.
             \item \emph{Student Organization} accounts cannot view student profiles, or search for students, due to FERPA.
             \item An \emph{Admin} has all permissions, and can view any profile.
-            \item A request for a profile that the user is not allowed to view must be rejected with a forbidden response, must not return any profile data, and must be recorded so that it can be shown on the Administrator homepage.
+            \item A request for a profile that the user is not allowed to view must be rejected with a forbidden response, must not return any profile data, and must be recorded.
         \end{enumerate}
 
     \subsection{Endpoints}
         \begin{enumerate}[leftmargin=3\parindent]
             \item \textbf{/user/profile}: This returns the current users profile, or the profile of another user.
             \item \textbf{/admin/users/create}: This creates an active account of any type with the selected roles, and emails the user a link to set their password. This endpoint requires the Admin role.
-            \item \textbf{/admin/users/locked}: This returns the list of locked accounts and the reason each was locked. This endpoint requires the Admin role.
             \item \textbf{/admin/users/unlock}: This unlocks an account by clearing AccountLocked, LockReason, and FailedLoginCount, and records the action in the Security Event table. This endpoint requires the Admin role.
         \end{enumerate}
 \newpage %

@@ -152,32 +152,9 @@ References to a specific section should be \emph{SRS v\currentVersion - Registra
 \subsection{Home Page}
 		\subsubsection{Student Home Page}
 			\begin{enumerate}[leftmargin=3\parindent]
-				\item The students home page will show events filtered based on the identifiers associated with the student’s profile.
 				\item Students will have access to a scoreboard page that will display how much of the flight plan they have completed, suggested activities, and what they should be doing depending on the year they are in.
 				\item Students who have RSVP’d for an event should get a notification when an event they were interested in has been adjusted.
 			\end{enumerate}
-		\subsubsection{Faculty Home Page}
-			\begin{enumerate}[leftmargin=3\parindent]
-				\item The faculty home page will display the upcoming events, appointments, and meetings the user is associated with.
-				\item The faculty home page will show events associated with the department the faculty is in.
-				\item The faculty home page will include a way to access the events page to create events.
-			\end{enumerate}
-		\subsubsection{Student Organization Home Page}
-			\begin{enumerate}[leftmargin=3\parindent]
-				\item The student organization homepage will allow the student organization to easily edit their profile to display information regarding the organization.
-				\item The student organization homepage should include a list of events the organization has created and allow them to create new ones.
-			\end{enumerate}
-		\subsubsection{Admin Home Page}
-			\begin{enumerate}[leftmargin=3\parindent]
-				\item The admin homepage will include a log of recent actions related to creating, updating, or deleting accounts and events.
-				\item The admin homepage will display a notification if a user was able to access a part of the website that is not allowed by their roles.
-				\item The admin homepage will include a list of users attempting to register as a Faculty or Student Organization.
-				\item The admin homepage will include a list of accounts that are locked, including the reason each account was locked.
-				\item The admin homepage will display a notification when an account is locked due to frequent password resets, or when a password reset is requested for an unknown account.
-				\item Admin users must be able to unlock a locked account from the admin homepage.
-				\item Unlocking an account must be recorded in the log of recent actions.
-			\end{enumerate}
-
 \subsection{Flight Plan}
 	\begin{enumerate}[leftmargin=3\parindent]
 		\item The flight plan will be split into three sections: academic preparation, career development, and leadership \& community engagement. 
@@ -188,8 +165,6 @@ References to a specific section should be \emph{SRS v\currentVersion - Registra
 
 \subsection{Events}
 	\begin{enumerate}[leftmargin=3\parindent]
-		\item When creating events, faculty and student organizations will be able to give the events identifiers.
-		\item Students will be able to filter by event identifiers explicitly.
 		\item When creating events, faculty and student organizations will be able to input information related to the event.
 	\end{enumerate}
 	\subsection{Event Information}
@@ -199,7 +174,6 @@ References to a specific section should be \emph{SRS v\currentVersion - Registra
 			\item If necessary, when to register and when registration opens and closes
 			\item Where to go for more information
 			\item Whether the event requires registration
-			\item The identifiers or keywords associated with the event that can be used to filter for the event.
 			\item The location of the event (including online or in-person)
 			\item Any additional information regarding the event and who to contact with questions regarding the event.
 			\item The ability to upload pictures, flyers or links for the event.
@@ -241,7 +215,6 @@ This section covers minimal security requirements.
 			\item The design of our project is such that we will have a database that will store our events and our users and their permissions.
 			\item We will have a frontend, an API, a backend, and a database.
 			\item Every user will have a password, the password will be salted and use bcrypt.
-			\item A future release will support using SingleSignOn instead of storing passwords.
 			\item A first time setup script must be provided that creates the initial Admin user in the database before the software is deployed.
 			\item The script must create the Admin user with the Admin role as an active account, must store the password hashed using bcrypt, and must never write the password to a log or file.
 			\item The script must refuse to create an Admin user if an Admin user already exists.
