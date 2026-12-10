@@ -1,0 +1,242 @@
+% macro for the title of this doc.
+\newcommand{\documentName}{User Manual}
+\newcommand{\shortDocumentName}{UM}
+
+% include the macros from docs/project_macros_v2.tex
+\input{../project_macros_v2.tex}
+
+\begin{document}
+
+\firstPageBlock
+
+\newpage %
+\section{Introduction}
+
+\subsection{Documentation Updates}
+This manual brings together the planned user workflows and the documented development setup through Snapshots 1--4. Some user-facing features remain requirements or designs rather than verified working functionality. Check the repository and current build before treating a planned workflow as implemented.
+
+\subsection{Purpose}
+Golden Eagle Flight Plan is the CS3338 group project intended to help Cal State LA students discover campus events and resources, connect with campus activities, and track progress toward academic preparation, career development, and community involvement goals. Faculty and student organizations are intended to share events, while administrators oversee account approvals and permissions.
+
+The project's value is to bring event discovery, role-specific information, and student progress into one place instead of requiring students to search across unrelated resources. This manual explains the proposed user experience, the development setup, and where the team tracks project work. It does not claim that every designed feature is implemented.
+
+\section{User Facing Documentation}
+This section explains the planned user-facing workflows and distinguishes them from the original starter application.
+
+Registration, login, and student progress features are described in the requirements and design documents. The original Snapshot 1 starter did not implement these workflows; their availability in the final build must be verified separately.
+
+\subsection{Planned Event and Progress Workflow}
+The following actions are part of the project design and should be demonstrated only if supported by the final running application.
+\begin{enumerate}[label=\arabic*.]
+\item Sign in using an account with the appropriate role.
+\item Open the events area to browse available campus events; where supported, use event identifiers or filters to narrow results.
+\item Open an event to review its details and, where available, submit or update an RSVP.
+\item Students may open their role-specific homepage and Flight Plan scoreboard to review progress across the project's categories.
+\item Faculty and student organizations may access their permitted event-management functions; administrators review restricted account requests and manage roles.
+\end{enumerate}
+If a control is absent from the current build, consult the SRS, Design Specification, and TestRail documentation for the proposed behavior rather than assuming the feature is live.
+
+	\subsection{Planned Account Workflow}
+		The following steps follow the Snapshot 1 requirements and design. These screens are planned rather than implemented in the current starter.
+
+	\subsubsection{Create an Account}
+		\begin{enumerate}[label=\arabic*.]
+			\item Open the login page and choose the option to create an account.
+			\item Choose Student, Faculty, or Student Organization.
+			\item Enter the information requested for that account type. Student and faculty accounts use a \texttt{calstatela.edu} email address.
+			\item Submit the registration. Faculty and student organization requests require administrator approval before access is granted.
+		\end{enumerate}
+	Administrators manage restricted roles. Choosing an account type does not grant administrator permissions.
+
+	\subsubsection{Sign In and Sign Out}
+		\begin{enumerate}[label=\arabic*.]
+			\item Choose the option to log into an existing account.
+			\item Enter the username and password and submit the form.
+			\item If the details are incorrect, check them and try again. The design uses a general username or password error. Five failed sign-ins lock the account.
+		\item If you forget your password or your account is locked, choose Forgot Password. A reset link is emailed to you and expires after you click it or after 4 hours. You can request a reset only once every 10 minutes, and completing a reset signs out your other sessions.
+		\item If you request five or more resets within 24 hours, your account is locked and only an administrator can unlock it.
+			\item After a successful sign-in, open the homepage and the information available to the account's role.
+			\item Sign out when finished.
+		\end{enumerate}
+
+	\subsubsection{Profiles and Permissions}
+	Students can view their own profiles but cannot view other students' profiles. Faculty can view student profiles as described in the SRS. Student organizations can manage their permitted activities but cannot view student profiles. Administrators manage account approvals and roles. The server must check permissions before returning or changing protected information.
+
+	\subsubsection{Locked Accounts (Administrators)}
+	The administrator home page lists locked accounts and the reason each was locked. Administrators are notified when an account is locked by frequent password resets, or when a reset is requested for an unknown account. To unlock an account, select it in the locked accounts list and choose unlock. The unlock is recorded in the log of recent actions.
+
+\newpage %
+\section{Development Documentation}
+This section contains documentation to help with development of the system.
+At a later snapshot this section will be moved into a separate document.
+
+\subsection{Project Objectives}
+The team organizes its work into snapshots. The objectives below summarize the documented scope; they are not a claim that all features were deployed.
+\begin{itemize}
+\item \textbf{Snapshot 1 -- Foundation:} Define student, faculty, student organization, and administrator roles; design account registration, login, approvals, profiles, and permissions; establish the React frontend, Express backend, PostgreSQL database, and Docker-based development environment.
+\item \textbf{Snapshot 2 -- Events and progress:} Plan event RSVPs and the student Flight Plan scoreboard, including how progress can be tracked across categories.
+\item \textbf{Snapshot 3 -- Discovery and role-specific views:} Design event filtering by identifiers or tags and different homepage information for students, faculty, student organizations, and administrators. Document and simulate associated test scenarios in TestRail.
+\item \textbf{Snapshot 4 -- Final checks:} Review registration and permissions, event management, RSVPs, scoreboard progress, security, and regression scenarios; reconcile design documents and simulated TestRail reports with the final project state.
+\end{itemize}
+
+\subsection{Jira Project Tracking}
+The team uses Jira to organize objectives, tasks, and project work items. The Golden Eagle Flight Plan Jira project is available at:
+\begin{quote}
+\url{https://cs3338-group-26.atlassian.net/jira/software/projects/GEFP/summary}
+\end{quote}
+Open the link, sign in if required, and use the \textbf{Board}, \textbf{Backlog}, or \textbf{List} tabs to review tasks and their status. Jira work items describe planned or assigned work; their existence alone does not confirm completed implementation.
+
+\subsection{Getting Started}
+	\subsubsection{Download the Project}
+	Clone the team repository and open its root directory:
+		\begin{verbatim}
+		git clone https://github.com/jasonreese9/CS3338Final.git
+		cd CS3338Final
+		\end{verbatim}
+
+\subsection{Build the Documentation}
+	The documentation requires \texttt{make} and \texttt{pdflatex}.
+	On macOS, the repository's \texttt{setup.sh} installs Homebrew, MacTeX, and additional LaTeX packages. Run it from the repository root:
+	\begin{verbatim}
+	./setup.sh
+	\end{verbatim}
+	Build the documentation with:
+	\begin{verbatim}
+	make
+	\end{verbatim}
+	The documents are stored as \texttt{.tex} files under \texttt{docs}. Their Makefiles run LaTeX twice so that the table of contents is updated. To build this manual only, use:
+	\begin{verbatim}
+	make -C docs/User_Manual
+	\end{verbatim}
+
+\subsection{Running the Application}
+	\subsubsection{Start the Application}
+		Install Docker with Docker Compose. Create a local \texttt{src/.env} file defining \texttt{STUDENT\_NAME}, \texttt{POSTGRES\_USER}, \texttt{POSTGRES\_PASSWORD}, and \texttt{POSTGRES\_DB}. The Compose file passes these values to the database and backend. Keep the local environment file out of GitHub.
+
+		From the repository root, run:
+		\begin{verbatim}
+		cd src
+		docker compose up --build
+		\end{verbatim}
+		Open \url{http://localhost:3000}. The frontend calls the backend at \url{http://localhost:5001} and displays its greeting and the total page visits. Each successful request records a new visit in PostgreSQL. No account is required to use this starter page.
+
+	\subsubsection{Stop the Application}
+		Press \texttt{Ctrl+C} in the terminal running Compose. From \texttt{src}, run:
+		\begin{verbatim}
+		docker compose down
+		\end{verbatim}
+		The \texttt{db-data} volume retains the visit records between runs.
+
+	\subsection{Troubleshooting}
+		If the frontend displays that it cannot reach the backend, check the services from \texttt{src}:
+		\begin{verbatim}
+		docker compose ps
+		docker compose logs backend db
+		\end{verbatim}
+		Check that the local environment values match between the backend and database and that ports 3000 and 5001 are available. PostgreSQL may need a few seconds to start; the backend retries the connection during startup.
+
+\newpage %
+\subsection{Editing the Documentation}
+Documents use \texttt{\textbackslash section}, \texttt{\textbackslash subsection}, and \texttt{\textbackslash subsubsection} for clarity and grouping.
+
+\subsubsection{Documentation Details}
+	Look and feel for all documents is controlled by \texttt{docs/project\_macros.tex}.
+
+	These macros include the \textbf{Title Page}, \textbf{Revisions Table}, and the \textbf{Table of Contents}.
+
+	The \texttt{docs/template.tex} file is an example of a minimal document.
+
+\subsubsection{Required Preamble}
+The following are the required lines for a \texttt{.tex} file to have the same look and feel:
+	\begin{verbatim}
+		% macro for the title of this doc.
+		\newcommand{\documentName}{User Manual}
+		\newcommand{\shortDocumentName}{UM}
+
+		% include the macros from docs/project_macros_v2.tex
+		\input{../project_macros_v2.tex}
+
+		\begin{document}
+
+		\firstPageBlock
+
+		\newpage %
+		\section{Introduction}
+	\end{verbatim}
+
+\subsubsection{Macro Explanations}
+\begin{enumerate}[leftmargin=3\parindent]
+	\item{
+		The \texttt{documentName} macro defines the title of the document at the top of each page.
+		\begin{verbatim}
+			% macro for the title of this doc.
+			\newcommand{\documentName}{User Manual}
+		\end{verbatim}
+	}
+	\item{
+		The \texttt{\\input\{..\/project\_macros.tex\}} includes the macros:
+		\begin{verbatim}
+			% include the macros from docs/project_macros_v2.tex
+			\input{../project_macros_v2.tex}
+		\end{verbatim}
+	}
+	\item{
+		The \texttt{\\firstPageBlock} creates the document, Title Page, and TOC:
+		\begin{verbatim}
+			\begin{document}
+			\firstPageBlock
+		\end{verbatim}
+	}
+	\item{
+		The \texttt{\\documentsGlossary} is used in the glossary section to share the documents glossary subsection.
+		\begin{verbatim}
+			\newpage %
+			\section{Glossary}
+			% include the documents glossary
+			\documentsGlossary
+		\end{verbatim}
+	}
+	\item{
+		The \texttt{\\referencesSection} is used at the end to share references.
+		It can take no arguments:
+		\begin{verbatim}
+			\referencesSection
+		\end{verbatim}
+		Or it can take a list of items to append.
+		\begin{verbatim}
+			\referencesSection[\item Source 1.
+				\item Source 2.]
+		\end{verbatim}
+	}
+
+\end{enumerate}
+
+\newpage %
+\section{Glossary}
+	\subsection{User Facing}
+	This section defines non-technical terms that may be used in this document.
+	\begin{enumerate}[leftmargin=3\parindent]
+		\item Student Organization -- An organization that provides support to Students, and may be comprised of Faculty, Students, or non-student members.
+	\end{enumerate}
+
+	\subsection{Technical}
+	This section defines the technical terms that may be used in this document.
+	\begin{enumerate}[leftmargin=3\parindent]
+		\item AWS -- Amazon Web Services used for hosting the software.
+		\begin{enumerate}[leftmargin=3\parindent]
+			\item EC2 -- AWS Compute for running services.
+			\item RDS -- AWS Database service for managing databases.
+			\item S3 -- AWS File Storage
+		\end{enumerate}
+		\item Backend -- The portion of the software that hosts the website and database, this is the portion that the web pages reference.
+		\item Docker -- Technology for deploying sites and reproducible builds.
+		\item Frontend -- The web site and user facing view of the software, covers the aspect of the software running in the web browser.
+	\end{enumerate}
+
+	% include the documents glossary
+	\documentsGlossary
+
+% Add the references at the end
+\referencesSection{}
+
+\end{document}
