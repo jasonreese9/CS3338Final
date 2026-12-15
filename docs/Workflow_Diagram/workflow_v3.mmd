@@ -1,0 +1,18 @@
+flowchart TB
+    U[Users: Students / Faculty / Organizations / Admins] --> UI[React frontend - UI/UX]
+    UI -->|HTTP request| API[Express backend - API]
+    API -->|Insert visit and read count| DB[(PostgreSQL: visits table)]
+    DB -->|Count| API
+    API -->|Greeting and visit count| UI
+    UI -->|Display result| U
+
+    API -.-> AUTH[PLANNED: login, approval and role-based access checks]
+    AUTH -.-> FEATURES[PLANNED: profiles, events, RSVP, scoreboard]
+    FEATURES -.-> FUTURE[(PLANNED: account and event data)]
+
+    classDef current fill:#e8f1ff,stroke:#557ca9,color:#203148
+    classDef storage fill:#e4f3e7,stroke:#679e72,color:#203148
+    classDef planned fill:#fff1df,stroke:#bd9061,stroke-dasharray:5 4,color:#513b24
+    class U,UI,API current
+    class DB storage
+    class AUTH,FEATURES,FUTURE planned
