@@ -60,11 +60,11 @@ If the page says it cannot reach the backend, check that all three services are 
 
 ## Workflow
 
-The Snapshot 1 diagram shows the planned account and profile workflow. The current starter uses a simpler path: the browser calls the backend, the backend records a visit in PostgreSQL, and the browser displays the response.
+The Snapshot 3 diagram shows how the frontend, backend, and database connect. Solid arrows show the current starter workflow: the browser calls the backend, the backend records a visit in PostgreSQL, and the browser displays the response. Dashed arrows show the planned account and event features.
 
-![Snapshot 1 workflow](docs/Workflow_Diagram/workflow.svg)
+![Snapshot 3 workflow](docs/Workflow_Diagram/workflow_v3.png)
 
-The [workflow document](docs/Workflow_Diagram/Workflow_Diagram.pdf) explains both paths. The diagram's editable source is [workflow.mmd](docs/Workflow_Diagram/workflow.mmd).
+The [workflow document](docs/Workflow_Diagram/Workflow_Diagram_v3.pdf) explains both paths. The diagram's editable source is [workflow_v3.mmd](docs/Workflow_Diagram/workflow_v3.mmd).
 
 ## Layout
 
