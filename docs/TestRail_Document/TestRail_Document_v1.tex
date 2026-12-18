@@ -4,17 +4,61 @@
 
 % include the macros from docs/project_macros_v1.tex
 \input{../project_macros_v1.tex}
+\usepackage{pdfpages} % Load the package in your preamble
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{longtable,array,enumitem,hyperref,booktabs}
 
 \begin{document}
 
 \firstPageBlock
 
-\newpage %
-\section{Introduction}
 
-\newpage %
-\section{Section 1}
-The \textit{Section 1} .
+\begin{landscape}
+\setlist{nosep,leftmargin=*,topsep=0pt,partopsep=0pt,itemsep=0pt}
+\setlist[enumerate]{label=\arabic*.}
+\setlength{\LTleft}{0pt}\setlength{\LTright}{0pt}
+\setlength{\parindent}{0pt}
+\renewcommand{\arraystretch}{1.2}
+\hypersetup{colorlinks=true,urlcolor=blue}
+\sloppy
+\pagestyle{empty} % Applies to ALL pages from here onward
+% The fancyhdr header stays in portrait inside a landscape page, so draw it in the rotated body instead.
+\noindent\myTitle\hfill Page \thepage\\[-0.5em]
+\rule{\linewidth}{0.4pt}
+\small
+
+\section{Introduction}
+This document will contain all of the Test Rail Test cases as they are built.
+As well as the Test Rail results.
+
+\section{Test Cases}
+
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.35in}>{\raggedright\arraybackslash}p{1.1in}>{\raggedright\arraybackslash}p{0.85in}>{\raggedright\arraybackslash}p{0.5in}>{\raggedright\arraybackslash}p{0.65in}>{\raggedright\arraybackslash}p{1.35in}>{\raggedright\arraybackslash}p{1.9in}>{\raggedright\arraybackslash}p{1.6in}@{}}
+\toprule
+\textbf{ID} & \textbf{Title} & \textbf{Section} & \textbf{Priority} & \textbf{Type} & \textbf{Preconditions} & \textbf{Steps} & \textbf{Expected Result}\\
+\midrule\endfirsthead
+\toprule
+\textbf{ID} & \textbf{Title} & \textbf{Section} & \textbf{Priority} & \textbf{Type} & \textbf{Preconditions} & \textbf{Steps} & \textbf{Expected Result}\\
+\midrule\endhead
+\bottomrule\endlastfoot
+C1 & Login is Successful & User Authentication & High & Security & \begin{enumerate}\item The account has already been created successfully and the user is not currently logged into the account.\allowbreak{}\item The account is active and present in the database.\allowbreak{} \end{enumerate} & \begin{enumerate}\item The user should be able to log into the account using the correct username and password.\allowbreak{} If an incorrect password or username is used and the resulting combination is not found in the database, the user should not be able to log into an account.\allowbreak{}\item The user will enter the username in a box.\allowbreak{}\item The user will enter their password in a box.\allowbreak{}\item The user will click login.\allowbreak{}\end{enumerate} & If both the username and password was entered correctly, the user should be able to log into the system.\allowbreak{} \\[4pt]
+\midrule
+C2 & Login with empty fields & User Authentication & Low & Functional & The user is on the login page and is logged out.\allowbreak{} & Description: Verify that users cannot log in without entering an email and password.\allowbreak{} \par 1.\allowbreak{} Leave the email field empty.\allowbreak{} \par 2.\allowbreak{} Leave the password field empty.\allowbreak{} \par 3.\allowbreak{} Click Log In.\allowbreak{} & Required-\allowbreak{}field messages appear for both email and password.\allowbreak{} The user remains logged out and stays on the login page.\allowbreak{} \\[4pt]
+\midrule
+C3 & Students are unable to access other student's profiles & Access Management /\allowbreak{} Student Roles & High & Security & \begin{enumerate}\item The user should be logged into the system.\allowbreak{}\item The account the user is logged into should only be assigned the student role and only have the permissions associated with the student role and permissions all users have.\allowbreak{} \end{enumerate} & \begin{enumerate}\item On the homepage, navigate to the profiles page.\allowbreak{}\item On the profile page, try to access the search profiles page.\allowbreak{} If unable to navigate there directly, use the link cs3338group26finalproject.\allowbreak{}com/\allowbreak{}profiles/\allowbreak{}search-\allowbreak{}profiles.\allowbreak{}\end{enumerate} & \begin{enumerate}\item If the user is able to navigate to the search-\allowbreak{}profiles page, it should show a HTTP 403 Forbidden Error.\allowbreak{}\end{enumerate} \\[4pt]
+\midrule
+C4 & Mark an academic preparation task as completed & Scoreboard & Medium & Other & A student is logged in and has an incomplete Academic Preparation task available.\allowbreak{} & Description: Verify that completing a task updates the student's scoreboard.\allowbreak{} \par 1.\allowbreak{} Open the Scoreboard tab.\allowbreak{} \par 2.\allowbreak{} Select an incomplete Academic Preparation task.\allowbreak{} \par 3.\allowbreak{} Mark the task as completed.\allowbreak{} \par 4.\allowbreak{} Refresh or reopen the Scoreboard.\allowbreak{} & The task appears as completed, and the scoreboard reflects its contribution to Academic Preparation.\allowbreak{} The completion remains saved after reopening the scoreboard.\allowbreak{} \\[4pt]
+\midrule
+C5 & Students are unable to edit events & Access Management /\allowbreak{} Student Roles & High & Security & \begin{enumerate}\item The user should log into the system using an account that only has permissions given to the student role and permissions given to every account.\allowbreak{} \end{enumerate} & \begin{enumerate}\item On the homepage, navigate to the events page.\allowbreak{}\item On the events page, try to add an event or go to \href{https://cs3338group26finalproject.com/add-event}{\sloppy cs3338group26finalproject.\allowbreak{}com/\allowbreak{}add-\allowbreak{}event}.\allowbreak{}\item Go back to the events page and click on an event.\allowbreak{}\item When viewing the event, try to edit it.\allowbreak{} If unable to edit it directly, copy the link and add /\allowbreak{}edit-\allowbreak{}event to the end of the URL.\allowbreak{}\item Go back to the event and try to delete it.\allowbreak{} If unable to delete it directly, copy the link and add /\allowbreak{}delete-\allowbreak{}event to the end of the URL.\allowbreak{} \end{enumerate} & The user should not be able to see any options to add, edit, or delete an event.\allowbreak{} When the user attempts to visit the URLs while signed in, they will get a HTTP 403 Forbidden error.\allowbreak{} \\[4pt]
+\midrule
+C11 & Logout is Successful & User Authentication & High & Other & \begin{enumerate}\item The user is logged into the site.\allowbreak{} \end{enumerate} & \begin{enumerate}\item The user shall click on their profile in the top right.\allowbreak{}\item Then, the user will click on the log out button.\allowbreak{}\end{enumerate} & The user is now logged out and must use a username and password to sign in again.\allowbreak{} \\[4pt]
+\midrule
+C13 & Student Organizations are unable to access student profiles.\allowbreak{} & Access Management /\allowbreak{} Student Organization Roles & High & Security & \begin{enumerate}\item The user should be logged into the system.\allowbreak{}\item The account the user is logged into should only be assigned the student organization role and only have the permissions associated with the student organization role and permissions all users have.\allowbreak{}\item The user is on the homepage for Student Organizations.\allowbreak{} \end{enumerate} & \begin{enumerate}\item On the homepage, the user should attempt to navigate to the search profiles page.\allowbreak{}\item If they are unable to directly access the search profiles page, the user should go to their profile and try to navigate to the search profiles page from there.\allowbreak{}\item If the user is unable to navigate to the search profiles page directly, they should use the link \href{https://cs3338group26finalproject.com/profiles/search-profiles}{\sloppy cs3338group26finalproject.\allowbreak{}com/\allowbreak{}profiles/\allowbreak{}search-\allowbreak{}profiles}.\allowbreak{}\end{enumerate} & The user is unable to navigate to the search profiles page as there are no links or buttons on the pages that allow the user to be redirected to the search profiles page.\allowbreak{} When the user attempts to access the search profiles page through a directly link, they receive an HTTP 403 Forbidden error.\allowbreak{} \\[4pt]
+\midrule
+\end{longtable}
+\end{landscape}
+\pagestyle{fancy}
 
 \newpage %
 \section{Glossary}
