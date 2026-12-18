@@ -36,20 +36,36 @@ The login form will have a username field, a password field, a forgot-password o
 If a user forgets their password, they can request a reset link. The confirmation page will say that the email was sent, but it will not show the email address. The reset page will ask the user to enter and confirm a new password. Reset links expire after being clicked or after 4 hours, and a user can request no more than one reset every 10 minutes. The pages do not reveal these limits, and every request appears successful even if no email was sent. Completing a reset signs out all other sessions. Five failed logins lock an account until a reset is completed. Five or more reset requests within 24 hours lock the account and notify an administrator, and only an administrator can unlock it. A reset requested for an unknown account also notifies an administrator.
 \subsection{Account Type Selection and Registration}
 Users select student, faculty, or student organization. Student registration collects first and last name, username, password and confirmation, university email, major, and phone number. Faculty registration collects first and last name, username, password and confirmation, university email, phone number, department, and job title. Organization registration collects organization name, username, password and confirmation, email, and description. The SDD requires unique emails; student/faculty addresses must end in \texttt{@calstatela.edu}, while organization addresses are not restricted to that domain. Password entries are masked. Faculty and organization applications enter an administrator approval flow; students receive the student role automatically.
-\subsection{Home Page}
-After logging in, students will see a homepage. We plan to use it as a starting point for reaching events, profiles, resources, and the scoreboard. The exact layout has not been decided yet.
+\subsection{Home Pages}
+After logging in, each user is sent to a homepage for their role. Each homepage is meant to make it easier to find the features that role is allowed to use. The backend decides which homepage and which data a user receives from their authenticated role, so a user who opens another role's homepage by typing its URL is denied and no data from that page is returned. The exact layouts have not been decided yet.
+\subsubsection{Student Home Page}
+The student homepage shows upcoming events filtered by the identifiers associated with the student's profile (see Event Filtering), a link to the scoreboard, and notifications for events the student has RSVP'd to that were changed or cancelled.
+\subsubsection{Faculty Home Page}
+The faculty homepage shows the upcoming events, appointments, and meetings the faculty member is associated with, and events related to the faculty member's department. It includes a clear link to the event creation page.
+\subsubsection{Student Organization Home Page}
+The student organization homepage lists the events the organization has created and links to creating a new event and to editing the organization's profile. Student organizations cannot reach student profiles from this page or any other.
+\subsubsection{Admin Home Page}
+The admin homepage includes the pending Faculty and Student Organization registration requests, a log of recent account and event actions (including unlocks), the list of locked accounts with the reason each was locked, and notifications for frequent-reset locks, resets requested for unknown accounts, and a user reaching a part of the site their role does not allow. Admins can unlock an account from this page. The Administrator Interface section below describes the same features.
 \subsection{Profile Pages}
 Every account will have a profile. Students can see their own profile, but not another student's profile. Faculty will be able to search for students by name and view the information they are allowed to access. We still need to agree on which profile fields can be edited and by whom.
 \subsection{Events Page and Event Detail}
-Anyone with an account will be able to look through events and RSVP. Faculty and student organizations will also be able to post events, change dates, cancel events, and check how many people are interested. The event form will include the host, date and time, location, registration details, tags, contact information, and any flyers or useful links. If an event changes, students who RSVP'd should be notified. We have not decided how those notifications will be sent yet.
+Anyone with an account will be able to look through events and RSVP. Faculty and student organizations will also be able to post events, change dates, cancel events, and check how many people are interested. The event form will include the host, date and time, location, registration details, identifiers, contact information, and any flyers or useful links. Faculty and student organizations can add and update identifiers when they create or edit an event. If an event changes, students who RSVP'd should be notified. We have not decided how those notifications will be sent yet.
 \subsection{Event Filtering}
-Students will be able to filter events using tags or keywords. Our requirements also describe showing events that match details in a student's profile. We still need to decide exactly how those matches will be calculated.
+An \emph{identifier} is a tag or keyword that a faculty member or student organization attaches to an event, for example Academic Preparation, Career Development, or Community \& Leadership. Identifiers are what the filtering uses.
+
+\begin{itemize}
+\item \textbf{Events page:} Students choose one or more identifiers to filter the events page. The controls must be usable with the keyboard.
+\item \textbf{Student home page:} The homepage shows events whose identifiers match identifiers associated with the student's profile, such as the student's major, year in school, and career interests.
+\item \textbf{No matches:} If no events match, the page shows a clear message that no matching events were found instead of unrelated events. The exact wording and layout are still to be designed.
+\item \textbf{Permissions:} Filtering only changes which events are listed. It does not change who is allowed to view, create, change, or cancel an event, and the backend applies the same visibility and role checks to filtered results.
+\end{itemize}
+We still need to decide exactly how profile information is converted into identifiers and whether an event must match one or all of the selected identifiers.
 \subsection{Student Scoreboard}
 The scoreboard will show students how much of their flight plan they have completed and suggest activities based on their year in school. It will be divided into Academic Preparation, Career Development, and Leadership \& Community Engagement. The original project also mentions levels and badges, but our group has not worked out those details in the SDD yet.
 \subsection{Resources and AI Screens}
 The original Golden Eagle Flight Plan project includes a resources section and plans for an AI advisor chatbot and resume grader. We can use those ideas for future work, but they are not features our group has confirmed for this version.
 \subsection{Administrator Interface}
-Admins will need a page where they can review faculty and student organization registration requests, approve or reject them, and manage roles. The admin home page will also list locked accounts with the reason each was locked, and admins can unlock an account from there. Admins are notified when an account is locked by frequent password resets or when a reset is requested for an unknown account, and each unlock is recorded in the log of recent actions. We still need to design the exact page layout.
+Admins will need a page where they can review faculty and student organization registration requests, approve or reject them, and manage roles. The admin home page (described under Home Pages) will also list locked accounts with the reason each was locked, and admins can unlock an account from there. Admins are notified when an account is locked by frequent password resets, when a reset is requested for an unknown account, or when a user reaches a part of the site their role does not allow, and each unlock is recorded in the log of recent actions. We still need to design the exact page layout.
 
 \newpage %
 \section{Backend and API}
@@ -60,12 +76,19 @@ Authentication & Register accounts, verify password hashes, log in and out, rese
 Authorization & Check authenticated role and ownership on every protected operation.\\
 Profile service & Read or update permitted profile fields; prevent unauthorized student-record access.\\
 Approval service & Queue faculty/organization applications and allow administrators to approve roles.\\
-Events service & Create, read, update, cancel/delete events; manage RSVP records and tags.\\
+Events service & Create, read, update, cancel/delete events; manage RSVP records and event identifiers; return events filtered by identifier, and by the identifiers on a student's profile for the student home page.\\
+Home page service & Return the data for the logged-in user's role-specific homepage (student, faculty, student organization, or admin) and reject requests for another role's homepage.\\
 Notifications & Inform RSVP holders of relevant event changes (delivery mechanism to be decided).\\
 Scoreboard service & Return student tasks, progress, and suggestions (future design details to be confirmed).\\
 \bottomrule
 \end{longtable}
-\noindent\textbf{API details:} Our current documents do not list the exact API routes or request formats. We will add those after the backend structure is decided.
+\noindent\textbf{API details:} The SDD lists the account endpoints, and the OpenAPI specification (v1) covers them. The Snapshot 3 features will need the following proposed endpoints, whose exact routes and request formats are not decided and will be added to the OpenAPI specification:
+\begin{itemize}
+\item Listing events with an optional identifier filter, and setting identifiers when creating or updating an event (Faculty and Student Organization roles only).
+\item Listing the identifiers available for filtering.
+\item Returning the homepage data for the current user's role.
+\end{itemize}
+Every one of these endpoints checks the caller's role on the server, not only in the web page.
 
 \newpage %
 \section{Data Model}
@@ -77,8 +100,12 @@ Role & Unique role ID, role name, associated permissions.\\
 Authentication & Unique ID stored in the login token, user ID, created date, last password reset; deleted on logout, login session expiry, or password reset.\\
 Password reset & Unique ID in the reset link, user ID, requested, expiry (4 hours), and used dates; supports the 10 minute limit and the 5 in 24 hours lockout.\\
 Security event & Unique event ID, event type, optional user ID, submitted email, administrator-notified flag, created date; records locks, unlocks, and resets for unknown accounts.\\
-Profile & User ID, role-specific attributes such as major or department, with access controls.\\
-Event & Event ID, host, posting user, time, location, registration details, tags, description, links/media, status.\\
+Profile & User ID, role-specific attributes such as major or department, with access controls. For students, the attributes used to match identifiers (for example major, year in school, and career interests) are still to be agreed.\\
+Event & Event ID, host, posting user, time, location, registration details, description, links/media, status. Its identifiers are stored through the Event identifier entity below.\\
+Identifier & Identifier ID and name. A proposed lookup record shared by events and student profiles, so that the backend can find events by identifier.\\
+Event identifier & Event ID and identifier ID. Links an event to the identifiers added by its host; replaced when the host updates the event's identifiers.\\
+Profile identifier & User ID and identifier ID. Links a student's profile to the identifiers used for their home page events; the way these are derived from profile fields is pending.\\
+Appointment/meeting & Proposed record for the appointments and meetings shown on the faculty homepage: faculty user ID, title, time, and location. The SRS does not yet say who creates these, so the fields are pending.\\
 RSVP & User ID, event ID, response state; supports interest counts and change notifications.\\
 Scoreboard task/completion & Potential future entities for tasks and student progress; specific schema pending agreement.\\
 \bottomrule
@@ -108,6 +135,7 @@ Environment & The Compose file uses \texttt{STUDENT\_NAME} and \texttt{POSTGRES\
 Password storage & bcrypt for salted password hashing is required by the SRS, but bcrypt is not listed in the current backend package file. \\
 Sessions and role checks & JWT with \texttt{jsonwebtoken} is one possible method. The group has not confirmed a final authentication approach in this repository. \\
 Account approval and events & New API routes, database models, and access-control checks will be needed; they are not yet in the starter backend. \\
+Event filtering and homepages & No new packages have been identified. Filtering can be done with queries through the existing \texttt{pg} driver, and the homepages with the existing React frontend, so the Docker setup should not need to change. We will confirm this when the features are built. \\
 Event images & A file-upload package such as multer may be useful if the team decides to handle uploaded flyers through the backend. \\
 Notifications & The team needs to select a notification delivery method for changes to RSVP'd events. \\
 Original senior-design stack & The reference project used React Native/Expo, MongoDB Atlas, and Mongoose. Those are reference technologies rather than current dependencies in this group repository. \\
@@ -121,12 +149,12 @@ The \texttt{src/frontend} and \texttt{src/backend} folders each have a Dockerfil
 
 \newpage %
 \section{Snapshot Plan}
-The Snapshot Objectives document defines Snapshot 1 in detail and leaves Snapshots 2 to 4 to be filled in. The outline below follows Snapshot 1 in that document, and is a proposal for the remaining snapshots that we should adjust once the team agrees on their goals.
+The Snapshot Objectives document lists the objectives for each snapshot. The outline below summarizes them.
 \begin{itemize}
 \item Snapshot 1 (first 2 months, 6 sprints): base framework, registration, login and logout, roles and permissions, the homepage, and a first version of events that all users can see and that faculty and student organizations can create and cancel. RSVPs are not part of this snapshot.
 \item Snapshot 2: RSVPs, rescheduling events, event interest counts, event update notifications, accommodation requests, and the student scoreboard.
-\item Snapshot 3: proposed resources and personalized event filtering.
-\item Snapshot 4: testing refinements, documentation updates, and future work (including AI features and anonymous event attendance, if not implemented).
+\item Snapshot 3: event identifiers and filtering, and role-specific homepages for faculty, student organizations, and admins. Resources are no longer part of this snapshot. Testing is a simulated TestRail run (R7) that covers filtering, the homepages, direct-URL access to restricted pages, and basic usability and accessibility such as keyboard navigation of the filters. Its results are labeled as simulated and are not tests of a finished website.
+\item Snapshot 4: final checks that the documents and diagrams match the latest project files, the final TestRail reports, and future work: building and testing filtering and the homepages, and continuing RSVPs, update notifications, and the scoreboard.
 \end{itemize}
 After each snapshot, we will update this document to match the changes made to the SRS, SDD, Jira tasks, and Docker setup.
 
@@ -161,18 +189,6 @@ This is a conceptual model of the information the system needs. The User, Role, 
 \end{landscape}
 \restoregeometry
 \clearpage
-
-\newpage %
-\section{Things We Still Need to Confirm}
-	\begin{todolist}[leftmargin=3\parindent]
-		\item \done Are we keeping React for the web frontend or planning to introduce React Native/Expo later? \textit{React Native/Expo will be added in a later snapshot.}
-		\item \done Which snapshot contains events, RSVPs, scoreboard, and personalized filtering? \textit{Basic events are in Snapshot 1 (Sprint 6), and RSVPs and the scoreboard are in Snapshot 2, as described in the Snapshot Objectives. Personalized event filtering and resources are proposed for Snapshot 3.}
-		\item \done Will the group keep the current React/PostgreSQL starter or switch to the original React Native/Expo and MongoDB Atlas architecture? \textit{React/PostgreSQL and React Native/Expo PostgreSQL will be added in a later snapshot.}
-		\item \done What student-profile information may faculty access, and under what authorization conditions? \textit{The SDD Profile Access section says faculty and admins can search for and view student profiles and student organizations cannot. Which individual profile fields are visible will be decided when the profile contents are designed.}
-		\item \done What is the finalized data schema and API route design? \textit{For Snapshot 1, the SDD defines the account tables (users, roles, profiles, authentication, password reset, and security event) and the account endpoints. The event and RSVP tables, and the full OpenAPI specification, will be added in later snapshots.}
-		\item \done Have the team review the UML diagrams, and keep Juan's high-level workflow diagram as a separate deliverable? \textit{These have been added.}
-	\end{todolist}
-
 
 \newpage %
 \section{Glossary}
