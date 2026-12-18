@@ -15,6 +15,8 @@
 \subsection{Documentation Updates}
 This manual brings together the planned user workflows and the documented development setup through Snapshots 1--4. Some user-facing features remain requirements or designs rather than verified working functionality. Check the repository and current build before treating a planned workflow as implemented.
 
+For Snapshot 4, the Workflow Diagram has a System Workflows section that shows the planned account creation, sign in, and role homepage workflows, and the TestRail document includes the Snapshot 4 summary report. Only the starter page is implemented in the GitHub project, so these diagrams and reports describe the planned design and the simulated testing.
+
 \subsection{Purpose}
 Golden Eagle Flight Plan is the CS3338 group project intended to help Cal State LA students discover campus events and resources, connect with campus activities, and track progress toward academic preparation, career development, and community involvement goals. Faculty and student organizations are intended to share events, while administrators oversee account approvals and permissions.
 
@@ -58,6 +60,7 @@ If a control is absent from the current build, consult the SRS, Design Specifica
 			\item After a successful sign-in, open the homepage and the information available to the account's role.
 			\item Sign out when finished.
 		\end{enumerate}
+	A future release is planned to support Cal State LA Single Sign-On instead of storing passwords. When that is added, registration and password reset will change, and this manual will be updated. It is not part of the current design or the starter.
 
 	\subsubsection{Profiles and Permissions}
 	Students can view their own profiles but cannot view other students' profiles. Faculty can view student profiles as described in the SRS. Student organizations can manage their permitted activities but cannot view student profiles. Administrators manage account approvals and roles. The server must check permissions before returning or changing protected information.
@@ -123,7 +126,7 @@ The team organizes its work into snapshots. The objectives below summarize the d
 \item \textbf{Snapshot 1 -- Foundation:} Define student, faculty, student organization, and administrator roles; design account registration, login, approvals, profiles, and permissions; establish the React frontend, Express backend, PostgreSQL database, and Docker-based development environment.
 \item \textbf{Snapshot 2 -- Events and progress:} Plan event RSVPs and the student Flight Plan scoreboard, including how progress can be tracked across categories.
 \item \textbf{Snapshot 3 -- Discovery and role-specific views:} Design event identifiers and filtering, with Faculty and Student Organization users adding identifiers to events and students filtering by them, and design the homepages for students, faculty, student organizations, and administrators. Document and simulate associated test scenarios in TestRail, including direct-URL access to restricted pages and keyboard navigation of the filters.
-\item \textbf{Snapshot 4 -- Final checks:} Review registration and permissions, event management, RSVPs, scoreboard progress, security, and regression scenarios; reconcile design documents and simulated TestRail reports with the final project state.
+\item \textbf{Snapshot 4 -- Final checks:} Check that the documents and diagrams match the latest project files, that the README links to Jira and its setup steps match the Docker starter, and that the final TestRail reports are included with any tests that still need to be run recorded. Review registration and permissions, event management, RSVPs, scoreboard progress, security, and regression scenarios as simulated test scenarios.
 \end{itemize}
 
 \subsection{Jira Project Tracking}
@@ -132,6 +135,22 @@ The team uses Jira to organize objectives, tasks, and project work items. The Go
 \url{https://cs3338-group-26.atlassian.net/jira/software/projects/GEFP/summary}
 \end{quote}
 Open the link, sign in if required, and use the \textbf{Board}, \textbf{Backlog}, or \textbf{List} tabs to review tasks and their status. Jira work items describe planned or assigned work; their existence alone does not confirm completed implementation.
+
+\subsection{Workflow Diagram and Test Reports}
+The Workflow Diagram document (\texttt{docs/Workflow\_Diagram}) shows how the frontend, backend, and database connect. Version 4 adds a System Workflows section with three connected diagrams:
+\begin{enumerate}[label=\arabic*.]
+\item Account creation and administrator approval, including the first administrator.
+\item Sign in, the five failed login lockout, and password recovery.
+\item The role homepages, the permission check the server makes on every request, and sign out.
+\end{enumerate}
+The editable Mermaid sources are:
+\begin{itemize}
+\item \texttt{workflow\_v4\_page1.mmd}
+\item \texttt{workflow\_v4\_page2.mmd}
+\item \texttt{workflow\_v4\_page3.mmd}
+\end{itemize}
+
+The TestRail document (\texttt{docs/TestRail\_Document}) contains the test cases and the summary reports for Snapshots 2, 3, and 4. The testing is simulated for the course, so the reports describe how the planned features would be verified and are not results from a finished website.
 
 \subsection{Getting Started}
 	\subsubsection{Download the Project}
@@ -143,7 +162,7 @@ Open the link, sign in if required, and use the \textbf{Board}, \textbf{Backlog}
 
 \subsection{Build the Documentation}
 	The documentation requires \texttt{make} and \texttt{pdflatex}.
-	On macOS, the repository's \texttt{setup.sh} installs Homebrew, MacTeX, and additional LaTeX packages. Run it from the repository root:
+	On macOS, the repository's \texttt{setup.sh} installs Homebrew, MacTeX, the Mermaid command line tool used to draw the diagrams, and additional LaTeX packages. Run it from the repository root:
 	\begin{verbatim}
 	./setup.sh
 	\end{verbatim}
@@ -181,6 +200,15 @@ Open the link, sign in if required, and use the \textbf{Board}, \textbf{Backlog}
 		docker compose logs backend db
 		\end{verbatim}
 		Check that the local environment values match between the backend and database and that ports 3000 and 5001 are available. PostgreSQL may need a few seconds to start; the backend retries the connection during startup.
+
+\subsection{Future Work}
+The starter in GitHub connects the frontend, backend, and database. The remaining features described in the design documents are the work to build and test in a later version:
+\begin{itemize}
+\item Build and test event filtering using the identifiers students select.
+\item Finish the homepages for Faculty, Student Organizations, and Admin users, and check what each role can access.
+\item Continue the work on event RSVPs, event update notifications, and the student scoreboard.
+\item Add Cal State LA Single Sign-On.
+\end{itemize}
 
 \newpage %
 \subsection{Editing the Documentation}
