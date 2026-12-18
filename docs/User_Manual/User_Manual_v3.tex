@@ -29,9 +29,9 @@ Registration, login, and student progress features are described in the requirem
 The following actions are part of the project design and should be demonstrated only if supported by the final running application.
 \begin{enumerate}[label=\arabic*.]
 \item Sign in using an account with the appropriate role.
-\item Open the events area to browse available campus events; where supported, use event identifiers or filters to narrow results.
+\item Open the events area to browse available campus events; where supported, choose event identifiers to narrow the results (see Finding Events with Identifiers).
 \item Open an event to review its details and, where available, submit or update an RSVP.
-\item Students may open their role-specific homepage and Flight Plan scoreboard to review progress across the project's categories.
+\item Open the homepage for your role (see Role Homepages). Students may also open the Flight Plan scoreboard to review progress across the project's categories.
 \item Faculty and student organizations may access their permitted event-management functions; administrators review restricted account requests and manage roles.
 \end{enumerate}
 If a control is absent from the current build, consult the SRS, Design Specification, and TestRail documentation for the proposed behavior rather than assuming the feature is live.
@@ -65,6 +65,53 @@ If a control is absent from the current build, consult the SRS, Design Specifica
 	\subsubsection{Locked Accounts (Administrators)}
 	The administrator home page lists locked accounts and the reason each was locked. Administrators are notified when an account is locked by frequent password resets, or when a reset is requested for an unknown account. To unlock an account, select it in the locked accounts list and choose unlock. The unlock is recorded in the log of recent actions.
 
+	\subsection{Finding Events with Identifiers}
+	The following steps follow the Snapshot 3 requirements and design. Like the account screens above, they are planned rather than implemented in the current starter, and the exact layout of the screens has not been decided.
+
+	An \emph{identifier} is a tag or keyword attached to an event, for example Academic Preparation, Career Development, or Community \& Leadership.
+
+	\subsubsection{Filter Events (Students)}
+		\begin{enumerate}[label=\arabic*.]
+			\item Sign in and open the events page.
+			\item Find the filter controls and choose one or more identifiers.
+			\item Review the events that are shown. Only events with the chosen identifiers are listed.
+			\item If no events match, the page tells you that no matching events were found. Choose different identifiers or clear the filter to see all events again.
+		\end{enumerate}
+	The filter controls are designed to be usable with the keyboard as well as the mouse. Filtering only changes which events you see. It does not change what you are allowed to do with an event.
+
+	\subsubsection{Events Matched to Your Profile (Students)}
+	The student homepage shows events whose identifiers match the identifiers associated with your profile, such as your major, year in school, and career interests. You do not need to choose a filter to see these events. How profile information becomes identifiers has not been decided yet.
+
+	\subsubsection{Add Identifiers to an Event (Faculty and Student Organizations)}
+		\begin{enumerate}[label=\arabic*.]
+			\item Open the event creation page, or choose an event you posted and edit it.
+			\item Add the identifiers that describe the event so students can find it.
+			\item Save the event. Identifiers can be added or changed again later by editing the event.
+		\end{enumerate}
+	Students and administrators do not post events, so only Faculty and Student Organization accounts see these fields.
+
+	\subsection{Role Homepages}
+	After you sign in, you are sent to the homepage for your role. Opening another role's homepage by typing its address is denied, and no data from that page is shown. These pages are designed but not yet implemented.
+
+	\subsubsection{Student Homepage}
+	The student homepage shows events matched to your profile, a link to the Flight Plan scoreboard, and notifications for events you RSVP'd to that were changed or cancelled.
+
+	\subsubsection{Faculty Homepage}
+	The faculty homepage shows the upcoming events, appointments, and meetings you are associated with, and events related to your department. It includes a link to the event creation page.
+
+	\subsubsection{Student Organization Homepage}
+	The student organization homepage lists the events your organization has created. It has links for creating a new event and for editing the organization's profile. Student organizations cannot view student profiles.
+
+	\subsubsection{Administrator Homepage}
+	The administrator homepage shows:
+		\begin{itemize}
+			\item Faculty and Student Organization registration requests waiting for approval.
+			\item A log of recent actions for creating, updating, and deleting accounts and events, including unlocks.
+			\item Locked accounts with the reason each was locked, and the option to unlock them (see Locked Accounts above).
+			\item Notifications when an account is locked by frequent password resets, when a reset is requested for an unknown account, and when a user reaches a part of the site their role does not allow.
+		\end{itemize}
+
+
 \newpage %
 \section{Development Documentation}
 This section contains documentation to help with development of the system.
@@ -75,7 +122,7 @@ The team organizes its work into snapshots. The objectives below summarize the d
 \begin{itemize}
 \item \textbf{Snapshot 1 -- Foundation:} Define student, faculty, student organization, and administrator roles; design account registration, login, approvals, profiles, and permissions; establish the React frontend, Express backend, PostgreSQL database, and Docker-based development environment.
 \item \textbf{Snapshot 2 -- Events and progress:} Plan event RSVPs and the student Flight Plan scoreboard, including how progress can be tracked across categories.
-\item \textbf{Snapshot 3 -- Discovery and role-specific views:} Design event filtering by identifiers or tags and different homepage information for students, faculty, student organizations, and administrators. Document and simulate associated test scenarios in TestRail.
+\item \textbf{Snapshot 3 -- Discovery and role-specific views:} Design event identifiers and filtering, with Faculty and Student Organization users adding identifiers to events and students filtering by them, and design the homepages for students, faculty, student organizations, and administrators. Document and simulate associated test scenarios in TestRail, including direct-URL access to restricted pages and keyboard navigation of the filters.
 \item \textbf{Snapshot 4 -- Final checks:} Review registration and permissions, event management, RSVPs, scoreboard progress, security, and regression scenarios; reconcile design documents and simulated TestRail reports with the final project state.
 \end{itemize}
 
