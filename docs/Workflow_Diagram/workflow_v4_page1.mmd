@@ -1,0 +1,53 @@
+---
+title: "Workflow 1 of 3: Create an Account"
+---
+flowchart TB
+    START([Open the site]) --> LOGIN["<b>Login page</b><br/>Users who are not logged in are sent here<br/>Log in, create an account, or forgot password"]
+
+    NOW["<b>Status:</b> only the starter page is implemented today<br/>(React, Express, PostgreSQL visit counter).<br/>This workflow is the planned design from SRS v4 and SDD v4."]
+    START -.- NOW
+
+    subgraph REG ["CREATE AN ACCOUNT"]
+        direction TB
+        TYPE{"Account type?"}
+        STU["<b>Student</b><br/>@calstatela.edu email<br/>Role applied, account active"]
+        PEND["<b>Faculty or Student Organization</b><br/>Account is pending and inactive"]
+        REVIEW{"Administrator<br/>reviews request"}
+        APPROVED["Approved: roles assigned,<br/>account active, email sent"]
+        REJECTED["Rejected: email with optional<br/>reason, may register again"]
+        TYPE -->|Student| STU
+        TYPE -->|Faculty or Organization| PEND --> REVIEW
+        REVIEW -->|Approve| APPROVED
+        REVIEW -->|Reject| REJECTED
+    end
+
+    FIRST["The very first account on a new system becomes an<br/>active Admin without approval (or the setup script creates it)"]
+    FIRST -.-> TYPE
+
+    NEXT(["<b>Continue on page 2</b><br/>Sign in and account recovery"])
+
+    LOGIN -->|Create account| TYPE
+    LOGIN -->|Log in or forgot password| NEXT
+    STU --> NEXT
+    APPROVED --> NEXT
+
+    %% The back end is the only part that sends email, including approval and rejection notices.
+    %% A rejected user cannot appeal in the system, but may submit a new registration.
+
+    classDef startEnd fill:#dff1e6,stroke:#92b69e,stroke-width:1.4px,color:#253047
+    classDef handoff fill:#e8ebf6,stroke:#a5afcf,stroke-width:1.4px,color:#253047
+    classDef step fill:#f5f6f8,stroke:#c6ccd5,stroke-width:1.4px,color:#253047
+    classDef decision fill:#fff3ce,stroke:#d7be78,stroke-width:1.4px,color:#253047
+    classDef retry fill:#fff5ed,stroke:#dfbea3,stroke-width:1.4px,color:#253047
+    classDef student fill:#e0edfc,stroke:#9bb7da,stroke-width:1.4px,color:#253047
+    classDef admin fill:#fbe4e7,stroke:#d49aa3,stroke-width:1.4px,color:#253047
+    classDef note fill:#fff5d9,stroke:#ccb77e,stroke-width:1.4px,color:#253047
+    class START startEnd
+    class NEXT handoff
+    class LOGIN,PEND step
+    class TYPE,REVIEW decision
+    class REJECTED retry
+    class STU student
+    class APPROVED admin
+    class NOW,FIRST note
+    linkStyle default stroke:#667085,stroke-width:2px

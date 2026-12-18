@@ -1,0 +1,61 @@
+---
+title: "Workflow 2 of 3: Sign In and Account Recovery"
+---
+flowchart TB
+    FROM(["<b>Continued from page 1</b><br/>Login page"])
+
+    subgraph SIGNIN ["SIGN IN"]
+        direction TB
+        CRED["Enter username and password<br/>(sent over HTTPS only)"]
+        VALID{"Valid credentials<br/>and active account?"}
+        GENERIC["Generic error:<br/>Incorrect Username/Password"]
+        FIVE{"5 failed logins?"}
+        TOKEN["Back end issues a signed JWT<br/>8 hour lifetime, refreshable for the<br/>login session (7 days by default)"]
+        CRED --> VALID
+        VALID -->|Yes| TOKEN
+        VALID -->|No| GENERIC --> FIVE
+        FIVE -->|No, try again| CRED
+    end
+
+    subgraph RECOVER ["ACCOUNT RECOVERY"]
+        direction TB
+        LOCKED["Account locked<br/>(5 failed logins)"]
+        FORGOT["<b>Forgot password</b><br/>Reset link is emailed<br/>(one request every 10 minutes)"]
+        FREQ{"5 or more resets<br/>in 24 hours?"}
+        RESET["Open the link within 4 hours and choose a<br/>new password. Other sessions are signed out."]
+        ADMLOCK["Account locked and an<br/>administrator is notified"]
+        UNLOCK["Administrator unlocks the account<br/>(recorded in the log of recent actions)"]
+        LOCKED --> FORGOT
+        FORGOT --> FREQ
+        FREQ -->|No| RESET
+        FREQ -->|Yes| ADMLOCK --> UNLOCK
+    end
+
+    AGAIN(["Return to the login page<br/>and log in again"])
+    NEXT(["<b>Continue on page 3</b><br/>Role home page and using the site"])
+
+    FROM -->|Log in| CRED
+    FROM -->|Forgot password| FORGOT
+    FIVE -->|Yes| LOCKED
+    TOKEN --> NEXT
+    RESET --> AGAIN
+    UNLOCK --> AGAIN
+
+    %% An account locked by failed logins is unlocked by completing Forgot Password.
+    %% An account locked by frequent resets can only be unlocked by an administrator.
+    %% A reset for an unknown account shows the same confirmation but notifies an administrator.
+    %% Pending and rejected accounts are inactive and cannot log in.
+
+    classDef startEnd fill:#dff1e6,stroke:#92b69e,stroke-width:1.4px,color:#253047
+    classDef handoff fill:#e8ebf6,stroke:#a5afcf,stroke-width:1.4px,color:#253047
+    classDef step fill:#f5f6f8,stroke:#c6ccd5,stroke-width:1.4px,color:#253047
+    classDef decision fill:#fff3ce,stroke:#d7be78,stroke-width:1.4px,color:#253047
+    classDef retry fill:#fff5ed,stroke:#dfbea3,stroke-width:1.4px,color:#253047
+    classDef admin fill:#fbe4e7,stroke:#d49aa3,stroke-width:1.4px,color:#253047
+    class FROM,NEXT handoff
+    class AGAIN startEnd
+    class CRED,TOKEN,FORGOT,RESET step
+    class VALID,FIVE,FREQ decision
+    class GENERIC,LOCKED,ADMLOCK retry
+    class UNLOCK admin
+    linkStyle default stroke:#667085,stroke-width:2px

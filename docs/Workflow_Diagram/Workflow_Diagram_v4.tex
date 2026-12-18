@@ -35,7 +35,7 @@ The server checks account permissions before reading or saving protected informa
 The planned database would separate users, roles, profiles, authentication sessions, password resets, and security events. After an allowed operation, the application displays the result. Users sign out when finished.
 
 \newpage %
-\section{Current Starter Data Flow}
+\section{Snapshot 2 Starter Data Flow}
 The current source code does not implement account registration or login yet. It provides the development foundation:
 \begin{enumerate}[label=\arabic*.]
 \item A user opens the React frontend at \url{http://localhost:3000}.
@@ -46,11 +46,26 @@ The current source code does not implement account registration or login yet. It
 \end{enumerate}
 Docker Compose connects the frontend, backend, and database services. The database stores visit records in the \texttt{db-data} volume. This starter page is available without a login and does not contain student account or profile records.
 
+\section{Snapshot 4 Update and Scope}
+The original Snapshot 1 account flow remains available in earlier versions, and Version 3 remains the single-page overview of the user interface, API, and database. For the Snapshot 4 final checks, Version 4 adds the System Workflows section, which splits the workflow into three connected diagrams that match \emph{SRS v4} and \emph{SDD v4}. The first covers account creation and administrator approval, including the first administrator. The second covers sign in, the five failed login lockout, and password recovery. The third covers the role home pages, the permission check the server makes on every request, and sign out. Event discovery, RSVPs, and the student scoreboard appear on the role home pages at an overview level rather than as separate detailed flows.
+
+As in the earlier versions, only the starter page is implemented in the GitHub project. The three diagrams show the planned design, not verified functionality. The editable Mermaid sources are \texttt{workflow\_v4\_page1.mmd}, \texttt{workflow\_v4\_page2.mmd}, and \texttt{workflow\_v4\_page3.mmd}, and the included diagram images are the matching \texttt{.png} files.
+
+
+\section{System Workflows}
+\begin{center}
+\includegraphics[width=0.98\textwidth,height=0.84\textheight,keepaspectratio]{workflow_v4_page1.png}
+\end{center}
+
 \newpage %
-\section{Version 3 Update and Scope}
-The original Snapshot 1 account flow remains available in earlier versions. Version 3 consolidates the user interface, API, data storage, and proposed role-based permissions into a single high-level diagram to match the final assignment workflow requirement. Proposed event discovery, RSVP, and student progress features are represented at an overview level rather than as separate detailed flows. The editable Mermaid source is \texttt{workflow\_v3.mmd}, and the included diagram image is \texttt{workflow\_v3.png}.
+\begin{center}
+\includegraphics[width=0.98\textwidth,height=0.92\textheight,keepaspectratio]{workflow_v4_page2.png}
+\end{center}
 
-
+\newpage %
+\begin{center}
+\includegraphics[width=0.98\textwidth,height=0.92\textheight,keepaspectratio]{workflow_v4_page3.png}
+\end{center}
 
 \newpage %
 \section{Glossary}

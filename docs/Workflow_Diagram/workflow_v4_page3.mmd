@@ -1,0 +1,61 @@
+---
+title: "Workflow 3 of 3: Using the Site"
+---
+flowchart TB
+    FROM(["<b>Continued from page 2</b><br/>Signed in with a JWT"]) --> ROLE{"Role?"}
+
+    subgraph HOMES ["ROLE HOME PAGE"]
+        direction LR
+        SH["<b>Student</b><br/>Events feed filtered by profile<br/>Flight Plan scoreboard<br/>RSVP and request accommodations<br/>Cannot view other student profiles"]
+        FH["<b>Faculty</b><br/>Department events, appointments<br/>Create, reschedule, cancel events<br/>Search and view student profiles"]
+        OH["<b>Student Organization</b><br/>Edit organization profile<br/>Create, reschedule, cancel events<br/>Cannot view student profiles (FERPA)"]
+        AH["<b>Administrator</b><br/>Approve or reject registrations<br/>Create and unlock accounts<br/>Action log and security notices"]
+    end
+    ROLE -->|Student| SH
+    ROLE -->|Faculty| FH
+    ROLE -->|Organization| OH
+    ROLE -->|Administrator| AH
+
+    REQ["<b>Every action is an API request</b><br/>JWT sent in the Authorization header over HTTPS"]
+    SH --> REQ
+    FH --> REQ
+    OH --> REQ
+    AH --> REQ
+
+    CHECK{"Back end checks the JWT,<br/>role, and ownership"}
+    DB[("PostgreSQL<br/>Users, roles, profiles, events,<br/>sessions, resets, security events")]
+    SHOW["Result is displayed to the user<br/>(keep using the site, each action repeats this check)"]
+    DENY["Rejected: no data returned<br/>Recorded and shown on the<br/>Administrator home page"]
+    OUT(["<b>Sign out</b><br/>JWT removed from the browser,<br/>userid-hash deleted on the server"])
+
+    REQ --> CHECK
+    CHECK -->|Allowed| DB
+    DB -->|Data| SHOW
+    CHECK -->|Not allowed| DENY
+    SHOW --> OUT
+
+    %% Only the back end reads or writes the database, never the browser.
+    %% Students are notified when an event they RSVP'd to is changed.
+    %% Students can view Faculty and Student Organization profiles, but not other students.
+
+    classDef startEnd fill:#dff1e6,stroke:#92b69e,stroke-width:1.4px,color:#253047
+    classDef handoff fill:#e8ebf6,stroke:#a5afcf,stroke-width:1.4px,color:#253047
+    classDef step fill:#f5f6f8,stroke:#c6ccd5,stroke-width:1.4px,color:#253047
+    classDef decision fill:#fff3ce,stroke:#d7be78,stroke-width:1.4px,color:#253047
+    classDef retry fill:#fff5ed,stroke:#dfbea3,stroke-width:1.4px,color:#253047
+    classDef student fill:#e0edfc,stroke:#9bb7da,stroke-width:1.4px,color:#253047
+    classDef faculty fill:#eee3f6,stroke:#bba2cc,stroke-width:1.4px,color:#253047
+    classDef org fill:#e1f2f2,stroke:#8fbcbc,stroke-width:1.4px,color:#253047
+    classDef admin fill:#fbe4e7,stroke:#d49aa3,stroke-width:1.4px,color:#253047
+    classDef data fill:#fff5d9,stroke:#ccb77e,stroke-width:1.4px,color:#253047
+    class FROM handoff
+    class OUT startEnd
+    class REQ,SHOW step
+    class ROLE,CHECK decision
+    class DENY retry
+    class SH student
+    class FH faculty
+    class OH org
+    class AH admin
+    class DB data
+    linkStyle default stroke:#667085,stroke-width:2px
