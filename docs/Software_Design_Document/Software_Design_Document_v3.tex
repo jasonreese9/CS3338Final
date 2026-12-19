@@ -75,19 +75,19 @@ The only calls that do not require authentication are the Unauthenticated Endpoi
 \newpage %
 \section{System Architecture}
 This section shows how a user reaches the software, where their data goes, and what has access to it.
-The source for the diagram is \texttt{architecture\_v2.mmd}.
+The source for the diagram is \texttt{architecture\_v3.mmd}.
 
 \begin{center}
-\IfFileExists{architecture_v2.png}{%
-\includegraphics[width=\textwidth,height=0.45\textheight,keepaspectratio]{architecture_v2.png}%
-}{\textit{(architecture\_v2.png has not been generated, run \texttt{make mermaid} to create it.)}}
+\IfFileExists{architecture_v3.png}{%
+\includegraphics[width=\textwidth,height=0.45\textheight,keepaspectratio]{architecture_v3.png}%
+}{\textit{(architecture\_v3.png has not been generated, run \texttt{make mermaid} to create it.)}}
 \end{center}
 
 \subsection{Site Breakdown}
 \begin{enumerate}[leftmargin=3\parindent]
     \item \textbf{Front End:} The website that runs in the user's browser. It shows the pages for each role and sends every request to the back end. It never talks to the database.
-    \item \textbf{Back End:} A Node.js and Express service that hosts the APIs. It authenticates every request, checks the role and ownership of the user, runs the business logic, and sends emails for password resets and account approvals.
-    \item \textbf{Database:} A PostgreSQL database that stores users, roles, profiles, login sessions, password resets, and security events. Only the back end can access it.
+    \item \textbf{Back End:} A Node.js and Express service that hosts the APIs. It authenticates every request, checks the role and ownership of the user, runs the business logic, and sends emails for password resets and account approvals. It also hosts the Events service, which stores events and their identifiers and returns events filtered by identifier, and the Home page service, which returns the data for the logged in user's role specific homepage.
+    \item \textbf{Database:} A PostgreSQL database that stores users, roles, profiles, login sessions, password resets, security events, events, and the identifiers used to filter events. Only the back end can access it.
     \item \textbf{Email service:} Delivers password reset links and account approval notices to users. The back end is the only part that sends email.
 \end{enumerate}
 
@@ -97,6 +97,7 @@ The source for the diagram is \texttt{architecture\_v2.mmd}.
     \item The front end sends the login to the back end over HTTPS, and receives a JWT.
     \item Every later request includes the JWT. The back end uses it to find the user, checks that the user's role allows the request, and then reads or writes the database.
     \item The back end returns the result to the front end, which displays it to the user.
+    \item After login the front end asks the back end for the homepage data. The back end chooses the homepage from the role in the authenticated user, never from the URL or from anything the front end sends, so a user only ever receives the data for their own role's homepage.
 \end{enumerate}
 
 \newpage %
@@ -135,7 +136,7 @@ Users need to be able to login, create an account and reset their password from 
             \item If the user clicks the login button, the site will first check if the username is present in the database. If it is, it will confirm if the passwords match.
             \item If the username isn't in the database or the passwords don't match, the user will stay on the login screen and will be prompted with an error telling them Incorrect Username/Password.
             \item The error will not tell the user which was incorrect, only that one of the two was incorrect.
-            \item If the user is able to successfully login, they will be redirected to the homepage.
+            \item If the user is able to successfully login, they will be redirected to the homepage for their role, described in the Home Page Design section.
         \end{enumerate}
     \subsubsection{Forgot Password}
         \begin{enumerate}[leftmargin=3\parindent]
@@ -195,6 +196,70 @@ Users need to be able to login, create an account and reset their password from 
             \item A rejected user cannot login or appeal within the system. They may submit a new registration with the same details, and a rejected registration does not block the email address from being used again.
             \item Approvals and rejections are recorded in the Administrator log of recent actions.
         \end{enumerate}
+    \subsection{Home Page Design}
+    Each role has its own homepage. The pages are designed to make it easier for the user to find the features their role is allowed to use. The exact layouts have not been decided.
+
+    \subsubsection{Homepage Selection and Access}
+        \begin{enumerate}[leftmargin=3\parindent]
+            \item After a successful login the user is sent to the homepage for their role.
+            \item The back end decides which homepage and which data the user receives from the roles of the authenticated user. The front end never chooses the role, and the role is never taken from the URL or the request body. The back end finds the roles from the database using the userid-hash in the JWT.
+            \item Hiding a link in the front end is not sufficient. A user who types the URL of another role's homepage must be rejected by the back end with a forbidden response, and no data from that page is returned.
+            \item A rejected homepage request is recorded in the Security Event table as a \textbf{RestrictedPageAccess} event so that it can be shown on the Administrator homepage.
+            \item How a homepage is chosen for a user who has more than one role, for example a Faculty account that was given the Admin role, has not been decided.
+        \end{enumerate}
+    \subsubsection{Student Home Page}
+        \begin{enumerate}[leftmargin=3\parindent]
+            \item Upcoming events that match the identifiers associated with the student's profile, as described in the Events Page and Filtering section.
+            \item A link to the scoreboard page.
+            \item Notifications for events the student has RSVP'd to that were changed or cancelled.
+            \item If no events match the student's identifiers, the page shows a message that no matching events were found, and does not show unrelated events.
+        \end{enumerate}
+    \subsubsection{Faculty Home Page}
+        \begin{enumerate}[leftmargin=3\parindent]
+            \item The upcoming events, appointments, and meetings the faculty member is associated with.
+            \item The events related to the faculty member's department.
+            \item A link to the event creation page.
+        \end{enumerate}
+    \subsubsection{Student Organization Home Page}
+        \begin{enumerate}[leftmargin=3\parindent]
+            \item The list of events the organization has created, each with a link to edit it.
+            \item A link to create a new event.
+            \item A link to edit the organization's profile.
+            \item No link to student profiles or to searching for students. A direct request for one is rejected as described in the Profile Access section.
+        \end{enumerate}
+    \subsubsection{Administrator Home Page}
+        \begin{enumerate}[leftmargin=3\parindent]
+            \item The list of Faculty and Student Organization registration requests waiting for approval, where an Administrator approves or rejects each one as described in Account Validation. A request is waiting when its account is inactive and there is no approval or rejection recorded for it.
+            \item The log of recent actions on accounts and events, including account creation, approvals, rejections, and unlocks.
+            \item The list of locked accounts and the reason each was locked, with an action to unlock each one.
+            \item Notifications for an account locked by frequent password resets, a password reset requested for an unknown account, and a user who requested a part of the site that their role does not allow.
+        \end{enumerate}
+
+    \subsection{Events Page and Filtering}
+    Students need to find events that are useful to them without looking through the full list every time. Faculty and Student Organization users add identifiers to events, and students use the identifiers to filter.
+
+    \subsubsection{Event Identifiers}
+        \begin{enumerate}[leftmargin=3\parindent]
+            \item An \emph{identifier} is a tag or keyword that is attached to an event, for example Academic Preparation, Career Development, or Community \& Leadership.
+            \item Faculty and Student Organization users can add and update identifiers when they create or edit an event. The identifiers are chosen on the event form together with the other event information.
+            \item Updating the identifiers of an event replaces its previous identifiers.
+            \item Only a user who is allowed to change the event can change its identifiers. This is checked by the back end in the same way as any other change to the event.
+        \end{enumerate}
+    \subsubsection{Filtering the Events Page}
+        \begin{enumerate}[leftmargin=3\parindent]
+            \item The events page has filter controls that list the identifiers available for filtering, and the student can choose one or more.
+            \item The events page then shows only the events that have the chosen identifiers. Clearing the filter shows all of the events the user is allowed to see again.
+            \item The filter controls must be usable with the keyboard alone and with a screen reader, in line with the accessibility requirements in the SRS.
+            \item If no events match, the page shows a message that no matching events were found, and does not show unrelated events. The wording and layout have not been decided.
+            \item Filtering only changes which events are listed. It does not change who is allowed to view, create, change, or cancel an event, and the back end applies the same visibility and role checks to filtered results.
+        \end{enumerate}
+    \subsubsection{Profile Based Filtering}
+        \begin{enumerate}[leftmargin=3\parindent]
+            \item The student homepage shows the upcoming events that have an identifier that is associated with the student's profile, such as the student's major, year in school, and career interests.
+            \item The student does not have to choose a filter for this. The back end finds the identifiers associated with the student's profile and returns the matching events.
+            \item It has not been decided how profile information is converted into identifiers, or whether an event must match one or all of the identifiers that are chosen or associated with the profile.
+        \end{enumerate}
+
     \subsection{Administrator Accounts}
     Adminstrator accounts are used to manage the entire site.
     There must always be \textbf{1} adminstrator accounts.
@@ -300,12 +365,31 @@ This section covers general endpoints that are known at the time of design, the 
             \item A request for a profile that the user is not allowed to view must be rejected with a forbidden response, must not return any profile data, and must be recorded so that it can be shown on the Administrator homepage.
         \end{enumerate}
 
+    \subsection{Homepage Access}
+        Homepage access is enforced by the back end on every request, following the user permissions in the SRS.
+
+        \begin{enumerate}[leftmargin=3\parindent]
+            \item The Home page service finds the roles of the user from the database using the JWT, and returns only the homepage data for those roles.
+            \item \emph{Student}, \emph{Faculty}, \emph{Student Organization}, and \emph{Admin} each have their own homepage data. The Admin homepage data requires the Admin role.
+            \item A request for the homepage data of a role the user does not have must be rejected with a forbidden response, must not return any homepage data, and must be recorded as a \textbf{RestrictedPageAccess} event in the Security Event table.
+            \item The same checks apply to a request for a restricted page that is made directly with its URL, and to a request that is made by a script instead of the front end.
+        \end{enumerate}
+
     \subsection{Endpoints}
         \begin{enumerate}[leftmargin=3\parindent]
             \item \textbf{/user/profile}: This returns the current users profile, or the profile of another user.
             \item \textbf{/admin/users/create}: This creates an active account of any type with the selected roles, and emails the user a link to set their password. This endpoint requires the Admin role.
             \item \textbf{/admin/users/locked}: This returns the list of locked accounts and the reason each was locked. This endpoint requires the Admin role.
             \item \textbf{/admin/users/unlock}: This unlocks an account by clearing AccountLocked, LockReason, and FailedLoginCount, and records the action in the Security Event table. This endpoint requires the Admin role.
+        \end{enumerate}
+
+        The following endpoints are proposed for the event identifier and homepage features. The exact routes and request formats have not been decided, and will be added to the OpenAPI specification when they are. Every one of them checks the role of the caller on the server, not only in the front end.
+
+        \begin{enumerate}[leftmargin=3\parindent]
+            \item \textbf{List events (proposed)}: This returns the events the user is allowed to see, and takes an optional list of identifiers to filter by. It returns an empty list, not an error, when no events match.
+            \item \textbf{Create and update an event (proposed)}: These accept the list of identifiers for the event, and replace the identifiers of the event when it is updated. They require the Faculty or Student Organization role, and the user must be allowed to change the event.
+            \item \textbf{List identifiers (proposed)}: This returns the identifiers that are available for filtering and for the event form.
+            \item \textbf{Home page data (proposed)}: This returns the homepage data for the roles of the current user, as described in Homepage Access. For a student it includes the events that match the identifiers associated with the student's profile.
         \end{enumerate}
 \newpage %
     \section{First Time Setup Script}
@@ -344,9 +428,9 @@ This section covers general endpoints that are known at the time of design, the 
     \subsection{Entity Relationship Diagram}
     The diagram below shows the tables, their keys, and how they relate to each other.
     Column descriptions are listed with each table in the following sections.
-    The source for this diagram is \texttt{database\_v2.mmd}.
+    The source for this diagram is \texttt{database\_v3.mmd}.
     \begin{center}
-    \includegraphics[width=\paperwidth]{database_v2.png}
+    \includegraphics[width=\paperwidth]{database_v3.png}
     \end{center}
     \end{landscape}
 
@@ -362,6 +446,8 @@ This section covers general endpoints that are known at the time of design, the 
             \item There will be an authentication table. Since all backend calls leverage a JWT, there must be a value that can be used to find the user for a given JWT without exposing any user information in the JWT.
             \item There will be a password reset table, which tracks every reset request so that link expiry, rate limiting, and lockouts can be enforced.
             \item There will be a security event table, which records events that require administrator notification.
+            \item There will be an identifier table, an event identifier table, and a profile identifier table, so that the back end can find events by identifier and find the events that match a student's profile.
+            \item There will be an appointment table for the appointments and meetings shown on the Faculty homepage.
         \end{enumerate}
 
         \subsubsection{User Table}
@@ -395,6 +481,7 @@ This section covers general endpoints that are known at the time of design, the 
                 \item \textbf{CreatedDate} Date this entry was created.
                 \item \textbf{LastUpdatedDate} Date this entry was last updated.
             \end{enumerate}
+            The role specific profile fields, such as the major, year in school, and career interests of a student, are still to be agreed. The identifiers that match a student's profile are stored in the Profile Identifier Table.
 
         \subsubsection{Authentication Table}
         The authentication table will contain at a minimum:
@@ -422,7 +509,7 @@ This section covers general endpoints that are known at the time of design, the 
             This allows detecting accounts that are frequently being reset, or unknown account resets.
             \begin{enumerate}[leftmargin=3\parindent]
                 \item \textbf{SecurityEventUUID} \textit{Primary Key} Unique UUID for the event.
-                \item \textbf{SecurityEventType} Type of event, for example UnknownAccountReset, FrequentResetLock, FailedLoginLock, AccountUnlocked, or FirstAdminCreated.
+                \item \textbf{SecurityEventType} Type of event, for example UnknownAccountReset, FrequentResetLock, FailedLoginLock, AccountUnlocked, FirstAdminCreated, or RestrictedPageAccess. The Administrator log of recent actions is read from these entries, so account creation, approval, rejection, and event changes are also recorded here as event types.
                 \item \textbf{UserUUID} \textit{Key} UUID of the related user. NULL when the account is unknown.
                 \item \textbf{Email} Email address that was submitted, if any.
                 \item \textbf{AdminNotified} Set to true once an administrator has been notified.
@@ -442,6 +529,41 @@ This section covers general endpoints that are known at the time of design, the 
                 \item \textbf{EventEndDate} Date the event is no longer visible, defaults to EndDate.
                 \item \textbf{LastUpdatedDate} Date this entry was last updated.
             \end{enumerate}
+            The identifiers of an event are not stored in this table. They are stored in the Event Identifier Table.
+
+        \subsubsection{Identifier Table}
+            The Identifier Table contains the identifiers that can be attached to events and associated with student profiles. It is shared, so that the back end can match events to the identifiers a student chose or that come from the student's profile.
+            \begin{enumerate}[leftmargin=3\parindent]
+                \item \textbf{IdentifierUUID} \textit{Primary Key} Unique UUID for the identifier.
+                \item \textbf{IdentifierName} \textit{Key} Name of the identifier for display, for example Career Development. It must be unique.
+                \item \textbf{CreatedDate} Date this entry was created.
+            \end{enumerate}
+
+        \subsubsection{Event Identifier Table}
+            The Event Identifier Table links an event to the identifiers added by its host.
+            \begin{enumerate}[leftmargin=3\parindent]
+                \item \textbf{EventUUID} \textit{Primary Key, Foreign Key} UUID of the event.
+                \item \textbf{IdentifierUUID} \textit{Primary Key, Foreign Key} UUID of the identifier.
+            \end{enumerate}
+            The two columns together are the key, so an event cannot have the same identifier twice. When the host updates the identifiers of an event, the existing entries for that event are replaced in a single database transaction. The entries for an event are deleted when the event is deleted.
+
+        \subsubsection{Profile Identifier Table}
+            The Profile Identifier Table links a student's profile to the identifiers that are used to choose the events shown on the student homepage.
+            \begin{enumerate}[leftmargin=3\parindent]
+                \item \textbf{UserUUID} \textit{Primary Key, Foreign Key} UUID of the user that the profile belongs to.
+                \item \textbf{IdentifierUUID} \textit{Primary Key, Foreign Key} UUID of the identifier.
+            \end{enumerate}
+            How these entries are derived from the profile fields is pending.
+
+        \subsubsection{Appointment Table}
+            The Appointment Table is a proposed record of the appointments and meetings shown on the Faculty homepage. The SRS does not yet say who creates these, so the fields are pending.
+            \begin{enumerate}[leftmargin=3\parindent]
+                \item \textbf{AppointmentUUID} \textit{Primary Key} Unique UUID for the appointment or meeting.
+                \item \textbf{FacultyUUID} \textit{Foreign Key} UUID of the faculty user it is associated with.
+                \item \textbf{Title} Title of the appointment or meeting.
+                \item \textbf{StartDate} Date and time it starts.
+                \item \textbf{Location} Where it takes place.
+            \end{enumerate}
 
 \newpage %
 \section{Glossary}
@@ -449,6 +571,7 @@ This section covers general endpoints that are known at the time of design, the 
     This section defines non-technical terms that may be used in this document.
     \begin{enumerate}[leftmargin=3\parindent]
         \item Student Organization -- An organization that provides support to Students, and may be comprised of Faculty, Students, or non-student members.
+        \item Identifier -- A tag or keyword, such as Academic Preparation, Career Development, or Community \& Leadership, that is attached to an event and used to filter events.
     \end{enumerate}
 
     \subsection{Technical}

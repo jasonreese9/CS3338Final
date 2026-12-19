@@ -150,9 +150,17 @@ References to a specific section should be \emph{SRS v\currentVersion - Registra
 
 \newpage %
 \subsection{Home Page}
+		\subsubsection{All Home Pages}
+			\begin{enumerate}[leftmargin=3\parindent]
+				\item After logging in, every user will be taken to a homepage for their role.
+				\item Each homepage must make it easy to find the features the role is allowed to use.
+				\item A user who tries to open the homepage of a role they do not have, for example by typing its address, must be denied and must not be shown any data from that page.
+				\item The restriction on a homepage must be enforced by the server and not only by hiding links in the web page.
+			\end{enumerate}
 		\subsubsection{Student Home Page}
 			\begin{enumerate}[leftmargin=3\parindent]
-				\item The students home page will show events filtered based on the identifiers associated with the student’s profile.
+				\item The students home page will show events filtered based on the identifiers associated with the student’s profile, such as their major, year in school, and career interests.
+				\item If no events match the student’s identifiers, the page must say that no matching events were found instead of showing unrelated events.
 				\item Students will have access to a scoreboard page that will display how much of the flight plan they have completed, suggested activities, and what they should be doing depending on the year they are in.
 				\item Students who have RSVP’d for an event should get a notification when an event they were interested in has been adjusted.
 			\end{enumerate}
@@ -166,11 +174,12 @@ References to a specific section should be \emph{SRS v\currentVersion - Registra
 			\begin{enumerate}[leftmargin=3\parindent]
 				\item The student organization homepage will allow the student organization to easily edit their profile to display information regarding the organization.
 				\item The student organization homepage should include a list of events the organization has created and allow them to create new ones.
+				\item The student organization homepage must not provide a way to view or search student profiles.
 			\end{enumerate}
 		\subsubsection{Admin Home Page}
 			\begin{enumerate}[leftmargin=3\parindent]
 				\item The admin homepage will include a log of recent actions related to creating, updating, or deleting accounts and events.
-				\item The admin homepage will display a notification if a user was able to access a part of the website that is not allowed by their roles.
+				\item The admin homepage will display a notification if a user tried to access a part of the website that is not allowed by their roles. The attempt must be denied.
 				\item The admin homepage will include a list of users attempting to register as a Faculty or Student Organization.
 				\item The admin homepage will include a list of accounts that are locked, including the reason each account was locked.
 				\item The admin homepage will display a notification when an account is locked due to frequent password resets, or when a password reset is requested for an unknown account.
@@ -189,7 +198,12 @@ References to a specific section should be \emph{SRS v\currentVersion - Registra
 \subsection{Events}
 	\begin{enumerate}[leftmargin=3\parindent]
 		\item When creating events, faculty and student organizations will be able to give the events identifiers.
+		\item Faculty and student organizations will be able to change the identifiers of an event when they edit it.
 		\item Students will be able to filter by event identifiers explicitly.
+		\item Students can choose one or more identifiers on the events page, and the page will only list events that have the chosen identifiers.
+		\item If no events match the chosen identifiers, the page must say that no matching events were found instead of showing unrelated events.
+		\item Filtering by identifier must only change which events are listed. It must not change who is allowed to view, create, change, or cancel an event.
+		\item The filter controls must be usable with only a keyboard, and must work with screen-readers.
 		\item When creating events, faculty and student organizations will be able to input information related to the event.
 	\end{enumerate}
 	\subsection{Event Information}
@@ -266,6 +280,7 @@ This section covers minimal security requirements.
 			\item Accessibility must be implemented for all features of the software.
 			\item Events need to allow for accommodations to be communicated
 			\item The UI must work with screen-readers, and common accessibility tools.
+			\item All controls, including the event filters, must be usable with only a keyboard.
 		\end{enumerate}
 	\subsection{Ethics}
 		Given that this software provides a platform for users to communicate, community guidelines must be established and communicated.
@@ -278,6 +293,7 @@ This section covers minimal security requirements.
 	This section defines non-technical terms that may be used in this document.
 	\begin{enumerate}[leftmargin=3\parindent]
 		\item Student Organization -- An organization that provides support to Students, and may be comprised of Faculty, Students, or non-student members.
+		\item Identifier -- A tag or keyword, such as Academic Preparation, Career Development, or Community \& Leadership, that faculty and student organizations attach to an event so that students can filter events.
 	\end{enumerate}
 
 	\subsection{Technical}

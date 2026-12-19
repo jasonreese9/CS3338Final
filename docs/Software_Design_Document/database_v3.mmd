@@ -1,0 +1,103 @@
+erDiagram
+    direction TB
+
+    USERS {
+        uuid UserUUID PK
+        string Username UK
+        string HashedPassword
+        string Email
+        uuid[] Roles FK
+        boolean UserActive
+        boolean AccountLocked
+        string LockReason
+        int FailedLoginCount
+        datetime CreatedDate
+        datetime LastUpdatedDate
+    }
+
+    ROLES {
+        uuid RoleUUID PK
+        string RoleName
+        uuid[] PermissionIDs
+        boolean RoleActive
+        datetime CreatedDate
+        datetime LastUpdatedDate
+    }
+
+    PROFILES {
+        uuid UserUUID PK, FK
+        datetime CreatedDate
+        datetime LastUpdatedDate
+    }
+
+    AUTHENTICATION {
+        uuid AuthUUID PK
+        uuid UserUUID FK
+        datetime CreatedDate
+        datetime LastPasswordReset
+    }
+
+    PASSWORD_RESET {
+        uuid ResetUUID PK
+        uuid UserUUID FK
+        datetime RequestedDate
+        datetime ExpiresDate
+        datetime UsedDate
+    }
+
+    SECURITY_EVENT {
+        uuid EventUUID PK
+        string EventType
+        uuid UserUUID FK
+        string Email
+        boolean AdminNotified
+        datetime CreatedDate
+    }
+
+    EVENTS {
+        uuid EventUUID PK
+        uuid OwnerUUID FK
+        datetime CreatedDate
+        datetime StartVisiblityDate
+        datetime EndVisiblityDate
+        datetime RVSPByDate
+        datetime EventStartDate
+        datetime EventEndDate
+        datetime LastUpdatedDate
+    }
+
+    IDENTIFIERS {
+        uuid IdentifierUUID PK
+        string IdentifierName UK
+        datetime CreatedDate
+    }
+
+    EVENT_IDENTIFIERS {
+        uuid EventUUID PK, FK
+        uuid IdentifierUUID PK, FK
+    }
+
+    PROFILE_IDENTIFIERS {
+        uuid UserUUID PK, FK
+        uuid IdentifierUUID PK, FK
+    }
+
+    APPOINTMENTS {
+        uuid AppointmentUUID PK
+        uuid FacultyUUID FK
+        string Title
+        datetime StartDate
+        string Location
+    }
+
+    USERS }o--o{ ROLES : "has roles"
+    USERS ||--|| PROFILES : "has profile"
+    USERS ||--o{ AUTHENTICATION : "authenticates via"
+    USERS ||--o{ PASSWORD_RESET : "requests"
+    USERS |o--o{ SECURITY_EVENT : "triggers"
+    USERS ||--o{ EVENTS : "owns"
+    EVENTS ||--o{ EVENT_IDENTIFIERS : "tagged with"
+    IDENTIFIERS ||--o{ EVENT_IDENTIFIERS : "tags"
+    PROFILES ||--o{ PROFILE_IDENTIFIERS : "matched by"
+    IDENTIFIERS ||--o{ PROFILE_IDENTIFIERS : "matches"
+    USERS ||--o{ APPOINTMENTS : "is associated with"
